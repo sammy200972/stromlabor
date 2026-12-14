@@ -17,8 +17,9 @@
     5. <script id="labor">        Arbeitsfläche: Bedienung, Drag & Drop, Simulation, Darstellung
     6. <script id="werkzeuge">    Messgeräte: Voltmeter, Amperemeter, Diagramme, Stoppuhr
     7. <script id="kondensator">  Reiter „Kondensator“
-    8. <script id="datei">        Speichern/Laden, Beispielschaltungen
-    9. <script id="start">        Oberfläche verdrahten und starten
+    8. <script id="leitung">      Reiter „Elektronen im Draht“ (Teilchenmodell der Stromleitung)
+    9. <script id="datei">        Speichern/Laden, Beispielschaltungen
+   10. <script id="start">        Oberfläche verdrahten und starten
 -->
 <style>
 :root{
@@ -36,7 +37,7 @@ button:hover{background:#eaf2fb}
 button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 button.primary:hover{background:#245d99}
 button.on{background:#d8e8fa;border-color:var(--accent);font-weight:600}
-#app{display:grid;grid-template-rows:auto 1fr auto;height:100%}
+#app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);height:100%;height:100dvh}
 header{display:flex;align-items:center;gap:12px;padding:6px 12px;background:#1f3b5c;color:#fff}
 header h1{font-size:22px;margin:0 8px 0 0;white-space:nowrap;display:flex;align-items:center;gap:6px}
 #tabs{display:flex;gap:4px;flex:1;flex-wrap:wrap}
@@ -92,6 +93,77 @@ dialog .db{padding:14px 16px;max-height:70vh;overflow-y:auto}
 #testOut{position:fixed;inset:20px;background:#fff;z-index:100;overflow:auto;padding:16px;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.4);font-family:Consolas,monospace;font-size:14px;display:none}
 #testOut .pass{color:#2f9e44}#testOut .fail{color:#d6336c;font-weight:bold}
 @media (max-width:1000px){ main{grid-template-columns:130px 1fr 240px} .tile canvas{width:118px;height:44px} :root{--fs:14px} }
+.m,#sideBtn{display:none}
+#tabs::-webkit-scrollbar,#palette::-webkit-scrollbar,footer::-webkit-scrollbar{display:none}
+
+/* ---------- Handy, Querformat (wenig Höhe): Spalten bleiben, alles kompakter ---------- */
+@media (max-height:520px) and (min-width:701px){
+  :root{--fs:14px}
+  header{padding:2px 8px;gap:8px}
+  header h1{font-size:17px}
+  #tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #tabs button{padding:5px 10px;font-size:14px;white-space:nowrap;min-height:32px}
+  #fileBtns .t{display:none}
+  #fileBtns button{min-height:32px;padding:2px 9px}
+  main{grid-template-columns:104px 1fr 250px}
+  main.nopalette{grid-template-columns:0 1fr 270px}
+  main:not(.sideopen){grid-template-columns:104px 1fr 0}
+  main.nopalette:not(.sideopen){grid-template-columns:0 1fr 0}
+  main:not(.sideopen) #side{display:none}
+  #palette{padding:4px}
+  #palette h2{font-size:12px;margin:4px 2px}
+  .tile{margin-bottom:5px;padding:2px 2px 4px}
+  .tile canvas{width:92px;height:32px}
+  .tile span{font-size:12px}
+  #matSel{font-size:12px}
+  footer{padding:3px 8px;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  footer button{min-height:34px;padding:2px 10px;white-space:nowrap}
+  footer .t{display:none}
+  footer .m{display:inline}
+  #sideBtn{display:inline-block}
+  #playBtn{min-width:0}
+  #timeLbl{min-width:0;font-size:13px;white-space:nowrap}
+  #trash{width:52px;height:52px;font-size:26px;left:8px;bottom:8px}
+}
+
+/* ---------- Handy, Hochformat: Arbeitsfläche oben, Baukasten als Leiste, Einstellungen als Leiste von unten ---------- */
+@media (max-width:700px){
+  :root{--fs:15px}
+  header{flex-wrap:wrap;padding:4px 8px 0;gap:4px 8px}
+  header h1{font-size:18px;flex:1}
+  #fileBtns .t{display:none}
+  #fileBtns button{min-height:36px;padding:2px 10px}
+  #tabs{order:3;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px}
+  #tabs button{padding:7px 12px;font-size:15px;white-space:nowrap;min-height:38px}
+  main,main.nopalette{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto auto}
+  #stage{grid-row:1}
+  #palette{grid-row:2;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:6px;border-right:none;border-top:1px solid var(--line);scrollbar-width:none;align-items:stretch}
+  main.nopalette #palette{display:none}
+  #palette h2{display:none}
+  .tile{flex:0 0 auto;width:86px;margin:0;padding:3px 2px 4px;touch-action:pan-x}
+  .tile canvas{width:80px;height:30px}
+  .tile span{font-size:11.5px}
+  #matSel{flex:0 0 auto;width:120px;margin:0;align-self:center;font-size:13px}
+  #side{grid-row:3;max-height:46vh;border-left:none;border-top:2px solid var(--accent);box-shadow:0 -4px 12px rgba(0,0,0,.08)}
+  main:not(.sideopen) #side{display:none}
+  footer{padding:2px 6px 4px;gap:4px}
+  footer button{min-height:40px;min-width:38px;padding:2px 6px}
+  footer .t{display:none}
+  footer .m{display:inline}
+  footer .sp,#zoomIn,#zoomOut{display:none}
+  #sideBtn{display:inline-block;margin-left:auto}
+  #playBtn{min-width:46px}
+  #sideBtn{border:2px solid var(--accent2)}
+  #timeLbl{order:-1;flex:0 0 100%;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+  #speedSeg button{min-width:36px}
+  #trash{width:50px;height:50px;font-size:26px;left:8px;bottom:8px}
+  #hint{font-size:15px;width:90%}
+  #warn{font-size:14px;max-width:94%;text-align:center}
+  dialog .db{max-height:75vh}
+}
+#sideBtn.on{background:#d8e8fa;border-color:var(--accent)}
+#sideBtn.ping{animation:ping 1s ease-in-out 2}
+@keyframes ping{50%{background:#ffe8a3;transform:scale(1.12)}}
 </style>
 </head>
 <body>
@@ -103,11 +175,12 @@ dialog .db{padding:14px 16px;max-height:70vh;overflow-y:auto}
       <button data-screen="dc">Labor Gleichstrom</button>
       <button data-screen="ac">Labor Wechselstrom</button>
       <button data-screen="kondensator">Kondensator</button>
+      <button data-screen="leitung">Elektronen im Draht</button>
     </nav>
     <div id="fileBtns">
-      <button id="btnExamples" title="Beispielschaltungen laden">📚 Beispiele</button>
-      <button id="btnSave" title="Schaltung speichern">💾 Speichern</button>
-      <button id="btnLoad" title="Schaltung laden">📂 Laden</button>
+      <button id="btnExamples" title="Beispielschaltungen laden">📚<span class="t"> Beispiele</span></button>
+      <button id="btnSave" title="Schaltung speichern">💾<span class="t"> Speichern</span></button>
+      <button id="btnLoad" title="Schaltung laden">📂<span class="t"> Laden</span></button>
     </div>
   </header>
   <main id="main">
@@ -122,19 +195,20 @@ dialog .db{padding:14px 16px;max-height:70vh;overflow-y:auto}
     <aside id="side"></aside>
   </main>
   <footer>
-    <button id="startBtn" title="Zeit auf 0 setzen und die Schaltung neu starten">⏮ Start</button>
-    <button id="playBtn" class="primary">⏸ Pause</button>
-    <button id="stepBtn" title="Einzelschritt">⏭ Schritt</button>
+    <button id="startBtn" title="Zeit auf 0 setzen und die Schaltung neu starten">⏮<span class="t"> Start</span></button>
+    <button id="playBtn" class="primary" title="Pause / Weiter">⏸<span class="t"> Pause</span></button>
+    <button id="stepBtn" title="Einzelschritt">⏭<span class="t"> Schritt</span></button>
     <div class="seg" id="speedSeg">
-      <button data-speed="1" class="on">normal</button>
-      <button data-speed="0.1">langsam</button>
+      <button data-speed="1" class="on" title="normale Geschwindigkeit"><span class="t">normal</span><span class="m">1×</span></button>
+      <button data-speed="0.1" title="Zeitlupe (10-mal langsamer)"><span class="t">langsam</span><span class="m">🐢</span></button>
     </div>
     <span id="timeLbl">t = 0,00 s</span>
     <span class="sp"></span>
     <button id="zoomOut" title="Verkleinern">－</button>
-    <button id="zoomFit" title="Ansicht anpassen">⤢ Anpassen</button>
+    <button id="zoomFit" title="Ansicht anpassen">⤢<span class="t"> Anpassen</span></button>
     <button id="zoomIn" title="Vergrößern">＋</button>
-    <button id="resetBtn" title="Schaltung löschen">↺ Zurücksetzen</button>
+    <button id="resetBtn" title="Schaltung löschen">↺<span class="t"> Zurücksetzen</span></button>
+    <button id="sideBtn" title="Einstellungen ein-/ausblenden">⚙️<span class="t"> Einstellungen</span></button>
   </footer>
 </div>
 <dialog id="dlg"><div class="dh"><span id="dlgTitle"></span><button id="dlgClose" title="Schließen">✕</button></div><div class="db" id="dlgBody"></div></dialog>
@@ -1048,6 +1122,19 @@ const App = {
   selected: null, selVertex: null, palMat: 'kupfer', W: 0, H: 0, dpr: 1, lastTs: 0,
 };
 function currentLab() { return App.labs[App.screen] || null; }
+/** Reiter ohne Schaltungs-Baukasten (eigene Simulation mit frame/down/move/up/buildSide/timeLabel) */
+function special(s = App.screen) { return s === 'kondensator' ? Kond : s === 'leitung' ? Leit : null; }
+/** Ruft fn für den Spezial-Reiter auf. Ist die Arbeitsfläche kleiner als dessen Mindestgröße (Handy),
+    wird die ganze Zeichnung mit dem Faktor k verkleinert: Der Reiter rechnet dann mit einer größeren „virtuellen“ Fläche. */
+function specialCall(fn) {
+  const SP = special(), m = SP.minSize && SP.minSize();
+  const k = m ? Math.min(1, App.W / m.w, App.H / m.h) : 1;
+  if (k >= 1) return fn(SP, 1);
+  const W = App.W, H = App.H, d = App.dpr;
+  App.W = W / k; App.H = H / k; App.dpr = d * k;
+  try { return fn(SP, k); } finally { App.W = W; App.H = H; App.dpr = d; }
+}
+const scaled = (p, k) => ({ x: p.x / k, y: p.y / k });
 function makeLab(screen) {
   const lab = { screen, circuit: { vertices: [], elements: [] }, nextId: 1, cam: { x: 0, y: 0, s: 1 },
     sim: { t: 0, beSteps: 2 }, res: null, wireR: 1e-4, phase: new Map(), vmap: new Map(), snapHint: null,
@@ -1149,14 +1236,16 @@ function zoomAt(lab, f, sp) {
   const after = toWorld(lab, sp);
   lab.cam.x += before.x - after.x; lab.cam.y += before.y - after.y;
 }
-function zoomFit(lab, reserveRight = 0) {
+function zoomFit(lab, reserveRight = 0, reserveBottom = 0) {
   const vs = lab.circuit.vertices;
   if (!vs.length) { lab.cam = { x: 0, y: 0, s: 1 }; return; }
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   vs.forEach(v => { x0 = Math.min(x0, v.x); y0 = Math.min(y0, v.y); x1 = Math.max(x1, v.x); y1 = Math.max(y1, v.y); });
-  const w = x1 - x0 + 220, h = y1 - y0 + 240, W = Math.max(200, App.W - reserveRight);
-  lab.cam.s = Math.max(0.3, Math.min(1.6, Math.min(W / w, App.H / h)));
-  lab.cam.x = (x0 + x1) / 2 + (reserveRight / 2) / lab.cam.s; lab.cam.y = (y0 + y1) / 2;
+  const small = App.W < 560;                       // Handy: weniger Rand um die Schaltung
+  const w = x1 - x0 + (small ? 120 : 220), h = y1 - y0 + (small ? 140 : 240);
+  const W = Math.max(200, App.W - reserveRight), H = Math.max(150, App.H - reserveBottom);
+  lab.cam.s = Math.max(small ? 0.25 : 0.3, Math.min(1.6, Math.min(W / w, H / h)));
+  lab.cam.x = (x0 + x1) / 2 + (reserveRight / 2) / lab.cam.s; lab.cam.y = (y0 + y1) / 2 + (reserveBottom / 2) / lab.cam.s;
 }
 
 // ---------- Trefferprüfung ----------
@@ -1342,7 +1431,7 @@ function onCanvasDown(ev) {
   ev.preventDefault();
   const sp = evPos(ev);
   App.pointers.set(ev.pointerId, sp);
-  if (App.screen === 'kondensator') { Kond.down(sp, ev); return; }
+  if (special()) { specialCall((SP, k) => SP.down(scaled(sp, k), ev)); return; }
   const lab = currentLab(); if (!lab) return;
   if (App.pointers.size === 2) {           // Zwei Finger: zoomen
     const [p1, p2] = [...App.pointers.values()];
@@ -1371,7 +1460,7 @@ function startPaletteDrag(ev, type) {
 }
 function onPointerMove(ev) {
   if (App.pointers.has(ev.pointerId)) App.pointers.set(ev.pointerId, evPos(ev));
-  if (App.screen === 'kondensator') { Kond.move(evPos(ev), ev); return; }
+  if (special()) { specialCall((SP, k) => SP.move(scaled(evPos(ev), k), ev)); return; }
   const lab = currentLab(); if (!lab) return;
   if (App.pinch && App.pointers.size >= 2) {
     const [p1, p2] = [...App.pointers.values()], d = Math.hypot(p1.x - p2.x, p1.y - p2.y), c = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
@@ -1422,7 +1511,7 @@ function onPointerMove(ev) {
 }
 function onPointerUp(ev) {
   App.pointers.delete(ev.pointerId);
-  if (App.screen === 'kondensator') { Kond.up(evPos(ev), ev); return; }
+  if (special()) { specialCall((SP, k) => SP.up(scaled(evPos(ev), k), ev)); return; }
   const lab = currentLab();
   if (App.pinch) { if (App.pointers.size < 2) App.pinch = null; App.drag = null; return; }
   const D = App.drag; App.drag = null;
@@ -1457,12 +1546,13 @@ function tapElement(lab, e) {
 }
 function onWheel(ev) {
   ev.preventDefault();
-  if (App.screen === 'kondensator') return;
+  if (special()) return;
   const lab = currentLab(); if (!lab) return;
   zoomAt(lab, ev.deltaY < 0 ? 1.1 : 1 / 1.1, evPos(ev));
 }
 function onKey(ev) {
   if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (ev.key === ' ' && special()) { togglePause(); ev.preventDefault(); return; }
   const lab = currentLab(); if (!lab) return;
   if (ev.key === 'Delete' || ev.key === 'Backspace') {
     const e = selectedElement(); if (e) { deleteElement(lab, e); ev.preventDefault(); }
@@ -1470,7 +1560,9 @@ function onKey(ev) {
 }
 function updateHint() {
   const lab = currentLab(), h = document.getElementById('hint');
-  h.innerHTML = lab && !lab.circuit.elements.length ? 'Ziehe Bauteile aus dem <b>Baukasten</b> links auf die Arbeitsfläche.<br>Verbinde die Enden (gestrichelte Kreise) miteinander.<br><small>Tipp: 📚 Beispiele lädt fertige Schaltungen.</small>' : '';
+  h.innerHTML = lab && !lab.circuit.elements.length ? (isPhone()
+    ? 'Tippe ein Bauteil im <b>Baukasten</b> unten an<br>oder ziehe es nach oben auf die Arbeitsfläche.<br>Verbinde die Enden (gestrichelte Kreise) miteinander.<br><small>Tipp: 📚 lädt fertige Schaltungen, ⚙️ zeigt die Einstellungen.</small>'
+    : 'Ziehe Bauteile aus dem <b>Baukasten</b> links auf die Arbeitsfläche.<br>Verbinde die Enden (gestrichelte Kreise) miteinander.<br><small>Tipp: 📚 Beispiele lädt fertige Schaltungen.</small>') : '';
 }
 
 // ---------- Seitenleisten ----------
@@ -1501,7 +1593,7 @@ function buildPalette() {
 }
 function buildSide() {
   const side = document.getElementById('side');
-  if (App.screen === 'kondensator') { Kond.buildSide(side); return; }
+  if (special()) { special().buildSide(side); return; }
   const cfg = SCREENS[App.screen], lab = currentLab();
   side.innerHTML = `
     <h2>Darstellung</h2>
@@ -1597,7 +1689,7 @@ function renderSelection() {
   if (HILFE[e.type]) { const d = document.createElement('div'); d.className = 'small'; d.textContent = HILFE[e.type]; box.insertBefore(d, row); }
   // Neu ausgewähltes Bauteil: rechte Leiste zu „Ausgewählt“ scrollen
   if (renderSelection.last !== e) {
-    renderSelection.last = e;
+    renderSelection.last = e; pingSide();
     const side = document.getElementById('side'), head = box.previousElementSibling || box;
     const top = head.getBoundingClientRect().top - side.getBoundingClientRect().top + side.scrollTop - 6;
     side.scrollTo({ top, behavior: 'smooth' });
@@ -1607,11 +1699,13 @@ function renderSelection() {
 // ---------- Bildschirm wechseln, Zeit ----------
 function setScreen(s) {
   App.screen = s; App.selected = null; App.selVertex = null; App.drag = null;
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.screen === s));
-  document.getElementById('main').classList.toggle('nopalette', s === 'kondensator');
-  document.getElementById('trash').style.display = s === 'kondensator' ? 'none' : 'flex';
+  document.querySelectorAll('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.screen === s); if (b.dataset.screen === s) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+  const sp = !!special(s);
+  if (sp && isPhone() && !App.sideOpen) setSideOpen(true);   // Handy: Regler der Spezial-Reiter gleich zeigen
+  document.getElementById('main').classList.toggle('nopalette', sp);
+  document.getElementById('trash').style.display = sp ? 'none' : 'flex';
   document.getElementById('resetBtn').style.display = '';
-  ['zoomIn', 'zoomOut', 'zoomFit'].forEach(id => document.getElementById(id).style.visibility = s === 'kondensator' ? 'hidden' : 'visible');
+  ['zoomIn', 'zoomOut', 'zoomFit'].forEach(id => document.getElementById(id).style.visibility = sp ? 'hidden' : 'visible');
   buildPalette(); buildSide(); updateHint();
   requestAnimationFrame(resize);
 }
@@ -1621,6 +1715,8 @@ function restartSim() {
     const S = Kond.state; S.t = 0; S.data = [];
     if (S.mode === 'lampe') S.sw = 'bat';
     buildSide();
+  } else if (App.screen === 'leitung') {
+    Leit.restart();
   } else {
     const lab = currentLab(); if (!lab) return;
     lab.sim.t = 0; lab.sim.beSteps = 2; lab.phase.clear();
@@ -1640,7 +1736,20 @@ function restartSim() {
 }
 function togglePause() {
   App.paused = !App.paused;
-  document.getElementById('playBtn').textContent = App.paused ? '▶ Weiter' : '⏸ Pause';
+  document.getElementById('playBtn').innerHTML = App.paused ? '▶<span class="t"> Weiter</span>' : '⏸<span class="t"> Pause</span>';
+}
+/** Handy: Einstellungs-Leiste ein-/ausblenden */
+const isPhone = () => window.matchMedia('(max-width:700px)').matches;
+function setSideOpen(on) {
+  App.sideOpen = on;
+  document.getElementById('main').classList.toggle('sideopen', on);
+  const b = document.getElementById('sideBtn'); b.classList.toggle('on', on); b.classList.remove('ping');
+  requestAnimationFrame(resize);
+}
+/** Handy: auf den Einstellungs-Knopf aufmerksam machen, wenn die Leiste zu ist */
+function pingSide() {
+  if (App.sideOpen) return;
+  const b = document.getElementById('sideBtn'); b.classList.remove('ping'); void b.offsetWidth; b.classList.add('ping');
 }
 function resize() {
   const st = document.getElementById('stage'), r = st.getBoundingClientRect();
@@ -1650,7 +1759,8 @@ function resize() {
 function loop(ts) {
   const dtReal = Math.min(0.05, Math.max(0, (ts - (App.lastTs || ts)) / 1000)); App.lastTs = ts;
   try {
-    if (App.screen === 'kondensator') { Kond.frame(App.paused ? 0 : dtReal * App.speed); document.getElementById('timeLbl').textContent = Kond.timeLabel(); }
+    const SP = special();
+    if (SP) { specialCall(X => X.frame(App.paused ? 0 : dtReal * App.speed)); document.getElementById('timeLbl').textContent = SP.timeLabel(); }
     else {
       const lab = currentLab();
       if (lab) {
@@ -1708,12 +1818,13 @@ const Tools = (function () {
     const c = document.getElementById('chkAmp'); if (c) c.checked = !!on;
   }
   function setStopwatch(lab, on) {
-    lab.tools.stopwatch = on ? { x: 96, y: 14, w: 176, h: 96, running: false, time: 0 } : null;
+    lab.tools.stopwatch = on ? { x: App.W < 560 ? 8 : 96, y: App.W < 560 ? 8 : 14, w: 176, h: 96, running: false, time: 0 } : null;
     const c = document.getElementById('chkWatch'); if (c) c.checked = !!on;
   }
   function addChart(lab, kind) {
     const n = lab.tools.charts.length;
-    const ch = { kind, x: Math.max(10, App.W - 360 - (n % 2) * 30), y: Math.max(10, App.H - 230 - n * 34), w: 350, h: 214, win: 10, data: [] };
+    const w = Math.min(350, App.W - 20), h = Math.min(214, Math.max(150, App.H * 0.42));
+    const ch = { kind, x: Math.max(10, App.W - w - 10 - (n % 2) * 30), y: Math.max(10, App.H - h - 16 - n * 34), w, h, win: 10, data: [] };
     ch.probes = kind === 'U' ? [centerWorld(lab, -40 - n * 20, 120), centerWorld(lab, 40 - n * 20, 120)] : [centerWorld(lab, -n * 30, -120)];
     lab.tools.charts.push(ch);
   }
@@ -1932,6 +2043,8 @@ const Kond = (function () {
     draw(); updateValues();
   }
   const timeLabel = () => S.mode === 'lampe' ? 't = ' + fmtNum(S.t * 1e9, 2) + ' ns (Zeitlupe)' : '';
+  /** Mindestgröße der Zeichenfläche; kleinere Flächen (Handy) werden verkleinert dargestellt */
+  const minSize = () => S.mode === 'lampe' ? { w: 560, h: 540 } : { w: 420, h: 400 };
 
   // ---------- Szene ----------
   function geometry() {
@@ -2142,7 +2255,338 @@ const Kond = (function () {
     set('kC', C, Cmax, fmtSI(C, 'F')); set('kQ', S.Q, Qmax, fmtSI(S.Q, 'C')); set('kW', 0.5 * C * U * U, Wmax, fmtSI(0.5 * C * U * U, 'J'));
     const ue = document.getElementById('kUE'); if (ue) ue.innerHTML = `Spannung am Kondensator: <b>${fmtNum(U, 2)} V</b><br>Feldstärke E = U/d: <b>${fmtSI(Math.abs(U) / (S.d * 1e-3), 'V/m')}</b><br>C = ε₀·A/d,&nbsp; Q = C·U,&nbsp; W = ½·C·U²`;
   }
-  return { frame, down, move, up, buildSide, timeLabel, state: S };
+  return { frame, down, move, up, buildSide, timeLabel, minSize, state: S };
+})();
+</script>
+<script id="leitung">
+/* =====================================================================
+   REITER „ELEKTRONEN IM DRAHT“ – Teilchenmodell der Stromleitung im Metall
+   (Elektronengas-Modell nach Drude, zweidimensional, in Modell-Einheiten)
+   - Freie Elektronen fliegen ungeordnet mit hoher Geschwindigkeit (VF) durch das Gitter
+     der Atomrümpfe. Bei jedem Stoß fliegen sie in eine zufällige Richtung weiter.
+   - Die Spannung beschleunigt sie zwischen den Stößen zum Pluspol: Es entsteht eine
+     langsame Driftbewegung = elektrischer Strom.  v_Drift ≈ a·τ  →  I ~ U (Ohmsches Gesetz)
+   - Höhere Temperatur: Atomrümpfe schwingen stärker → mehr Stöße → kleinerer Strom.
+   - Fremdatome (Verunreinigungen, Legierungen) sind zusätzliche Stoßpartner.
+   Stromstärke = Elektronen pro Sekunde durch einen Querschnitt = N·<vx>/Länge.
+   Idee nach einem Java-Applet von H. Fesefeldt (2000); Umsetzung und Grafik eigenständig.
+   ===================================================================== */
+const Leit = (function () {
+  const BW = 1000, BH = 380;                       // Drahtausschnitt in Modell-Einheiten
+  const R_ION = 15, R_FREMD = 12, R_EL = 4, VF = 240, A_PRO_V = 45, COLS = 13, ROWS = 5, VMAX = 5 * VF;
+  const DEF = { U: 4, T: 300, n: 250, fremd: 3, closed: true, follow: true, arrows: true };
+  const S = Object.assign({ ions: [], els: [], t: 0, hist: [], I: 0, vd: 0, rate: 0, hits: 0, points: [], trail: [], geo: null, tick: 0, msg: '' }, DEF);
+
+  // ---------- Modell ----------
+  function ion(x, y, r, f) { return { x, y, r, f, px: Math.random() * 6.3, py: Math.random() * 6.3, wx: 17 + Math.random() * 9, wy: 17 + Math.random() * 9, ox: 0, oy: 0 }; }
+  function makeIons() {
+    S.ions = [];
+    const dx = BW / COLS, dy = BH / ROWS;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) S.ions.push(ion((c + (r % 2 ? 1 : 0.5)) * dx, (r + 0.5) * dy, R_ION, false));
+    makeFremd();
+  }
+  function makeFremd() {
+    S.ions = S.ions.filter(i => !i.f);
+    let k = 0, tries = 0;
+    while (k < S.fremd && tries++ < 5000) {
+      const x = 30 + Math.random() * (BW - 60), y = 22 + Math.random() * (BH - 44);
+      if (S.ions.every(i => Math.hypot(i.x - x, i.y - y) > i.r + R_FREMD + 12)) { S.ions.push(ion(x, y, R_FREMD, true)); k++; }
+    }
+  }
+  function randV(e) { const a = Math.random() * 2 * Math.PI, v = VF * (0.6 + 0.8 * Math.random()); e.vx = v * Math.cos(a); e.vy = v * Math.sin(a); }
+  function newEl() {
+    let x = 0, y = 0;
+    for (let k = 0; k < 60; k++) {
+      x = Math.random() * BW; y = R_EL + Math.random() * (BH - 2 * R_EL);
+      if (S.ions.every(i => Math.hypot(i.x - x, i.y - y) > i.r + R_EL + 3)) break;
+    }
+    const e = { x, y }; randV(e); return e;
+  }
+  function syncCount() { while (S.els.length < S.n) S.els.push(newEl()); if (S.els.length > S.n) S.els.length = S.n; }
+
+  function step(h) {
+    S.t += h;
+    const amp = 6 * Math.sqrt(S.T / 300), grow = 0.8 * amp;   // Schwingungsweite der Atomrümpfe
+    for (const i of S.ions) { i.ox = amp * Math.sin(i.wx * S.t + i.px); i.oy = amp * Math.sin(i.wy * S.t + i.py); }
+    const a = S.closed ? S.U * A_PRO_V : 0;
+    let sumVx = 0;
+    for (let k = 0; k < S.els.length; k++) {
+      const e = S.els[k];
+      e.vx += a * h;
+      const v2 = e.vx * e.vx + e.vy * e.vy;
+      if (v2 > VMAX * VMAX) { const f = VMAX / Math.sqrt(v2); e.vx *= f; e.vy *= f; }
+      e.x += e.vx * h; e.y += e.vy * h;
+      if (e.y < R_EL) { e.y = R_EL; e.vy = Math.abs(e.vy); }
+      else if (e.y > BH - R_EL) { e.y = BH - R_EL; e.vy = -Math.abs(e.vy); }
+      if (e.x > BW || e.x < 0) {
+        if (S.closed) {                    // Stromkreis geschlossen: Elektron verlässt den Ausschnitt, ein anderes kommt nach
+          e.x += e.x > BW ? -BW : BW; e.y = R_EL + Math.random() * (BH - 2 * R_EL);
+          if (k === 0) S.trail.push(null);
+        } else { e.x = e.x > BW ? BW : 0; e.vx = -e.vx; }
+      }
+      for (const i of S.ions) {
+        const dx = e.x - (i.x + i.ox), dy = e.y - (i.y + i.oy), rr = i.r + R_EL + grow;
+        if (dx * dx + dy * dy < rr * rr && dx * e.vx + dy * e.vy < 0) {   // Stoß: in zufällige Richtung (vom Atomrumpf weg) weiter
+          const d = Math.hypot(dx, dy) || 1, ang = Math.atan2(dy, dx) + (Math.random() - 0.5) * Math.PI, v = VF * (0.6 + 0.8 * Math.random());
+          e.vx = v * Math.cos(ang); e.vy = v * Math.sin(ang);
+          e.x = i.x + i.ox + dx / d * rr; e.y = i.y + i.oy + dy / d * rr;
+          S.hits++; break;
+        }
+      }
+      sumVx += e.vx;
+    }
+    return sumVx;
+  }
+
+  function frame(dT) {
+    if (!S.ions.length) makeIons();
+    syncCount();
+    if (dT > 0) {
+      const n = Math.max(1, Math.ceil(dT * 240)), h = dT / n, hits0 = S.hits;
+      let vxs = 0;
+      for (let i = 0; i < n; i++) vxs += step(h);
+      const N = S.els.length || 1;
+      S.hist.push([S.t, vxs / n / N, (S.hits - hits0) / (N * dT)]);
+      while (S.hist.length > 1 && S.hist[0][0] < S.t - 2) S.hist.shift();     // Mittelwert über 2 s
+      let a = 0, b = 0; for (const q of S.hist) { a += q[1]; b += q[2]; }
+      S.vd = a / S.hist.length; S.rate = b / S.hist.length;
+      S.I = S.closed ? S.vd * N / BW : 0;                                                    // Elektronen pro Sekunde durch einen Querschnitt
+      if (S.follow) { const e = S.els[0]; S.trail.push([e.x, e.y]); while (S.trail.length > 240) S.trail.shift(); }
+    }
+    draw();
+    if (++S.tick % 6 === 0) updateValues();
+  }
+  const timeLabel = () => 't = ' + fmtNum(S.t, 1) + ' s (Modellzeit)';
+  function restart() { S.els = []; S.t = 0; S.hist = []; S.trail = []; S.I = S.vd = S.rate = 0; syncCount(); }
+  function reset() { Object.assign(S, DEF); S.points = []; makeIons(); restart(); }
+
+  // ---------- Zeichnen ----------
+  function geometry() {
+    const W = App.W, H = App.H, narrow = W < 760, top = narrow ? 112 : 118, bot = narrow ? 76 : 84;
+    const s = Math.max(0.2, Math.min((W - (narrow ? 44 : 90)) / BW, (H - top - bot) / BH));
+    const bw = BW * s, bh = BH * s, x0 = (W - bw) / 2, y0 = top + Math.max(0, (H - top - bot - bh) / 2);
+    return { s, x0, y0, bw, bh, W, H, cx: W / 2, yW: Math.max(narrow ? 40 : 36, y0 - 72), narrow };
+  }
+  function wire(ctx, pts) {
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const [w, c] of [[8, '#7a4a22'], [4, '#e39a5b']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); }
+  }
+  function arrow(ctx, x1, x2, y, col, txt, txtRight) {
+    const dir = Math.sign(x2 - x1);
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2 - dir * 10, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2 - dir * 16, y - 8); ctx.lineTo(x2 - dir * 16, y + 8); ctx.closePath(); ctx.fill();
+    ctx.font = txtRight ? '600 12.5px sans-serif' : '600 14px sans-serif'; ctx.textBaseline = 'middle';
+    if (txtRight) { ctx.textAlign = 'left'; ctx.fillText(txt, Math.max(x1, x2) + 10, y); return; }
+    ctx.textAlign = dir > 0 ? 'right' : 'left';
+    ctx.fillText(txt, dir > 0 ? Math.min(x1, x2) - 10 : Math.max(x1, x2) + 10, y);
+  }
+  function mix(c1, c2, t) {
+    const p = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)), a = p(c1), b = p(c2);
+    return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')';
+  }
+  function draw() {
+    const ctx = App.ctx, g = geometry(); S.geo = g;
+    const { s, x0, y0, bw, bh, W, H, cx, yW } = g;
+    ctx.setTransform(App.dpr, 0, 0, App.dpr, 0, 0);
+    ctx.fillStyle = '#f3f7fb'; ctx.fillRect(0, 0, W, H);
+    const pol = S.U >= 0 ? 1 : -1;   // +1: links Minuspol, rechts Pluspol
+
+    // Stromkreis: Batterie, Amperemeter, Schalter
+    const xl = x0 - 26, xr = x0 + bw + 26, ym = y0 + bh / 2, sx = cx + Math.min(210, bw * 0.3), ax = cx - Math.min(210, bw * 0.3);
+    wire(ctx, [[x0, ym], [xl, ym], [xl, yW], [cx - 12, yW]]);
+    wire(ctx, [[cx + 12, yW], [sx - 22, yW]]);
+    wire(ctx, [[sx + 22, yW], [xr, yW], [xr, ym], [x0 + bw, ym]]);
+    // Batterie (langer Strich = Pluspol)
+    const xm = cx - 6 * pol, xp = cx + 6 * pol;
+    ctx.fillStyle = '#f3f7fb'; ctx.fillRect(cx - 12, yW - 6, 24, 12);
+    ctx.fillStyle = '#1d2733'; ctx.fillRect(xp - 1.5, yW - 22, 3, 44); ctx.fillRect(xm - 3.5, yW - 12, 7, 24);
+    ctx.font = '700 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#d6336c'; ctx.fillText('+', xp + 14 * pol, yW - 20); ctx.fillStyle = '#1c7ed6'; ctx.fillText('−', xm - 14 * pol, yW - 20);
+    ctx.fillStyle = '#1d2733'; ctx.font = (g.narrow ? '600 13px' : '600 15px') + ' sans-serif'; ctx.fillText('U = ' + fmtNum(Math.abs(S.U), 1) + ' V', cx, yW + 36);
+    // Schalter
+    ctx.fillStyle = '#495057';
+    ctx.beginPath(); ctx.arc(sx - 22, yW, 5, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(sx + 22, yW, 5, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#495057'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(sx - 22, yW); ctx.lineTo(sx + 20, S.closed ? yW : yW - 24); ctx.stroke();
+    ctx.font = '13px sans-serif'; ctx.fillStyle = '#5b6b7c'; ctx.fillText(S.closed ? 'Schalter zu' : 'Schalter offen', sx, yW + 30);
+    g.sw = { x: sx - 34, y: yW - 34, w: 68, h: 56 };
+    // Strommesser
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1d2733'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(ax, yW, 17, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1d2733'; ctx.font = '700 16px sans-serif'; ctx.fillText('A', ax, yW + 1);
+    if (g.narrow) {
+      ctx.font = '600 13px sans-serif'; ctx.fillText('I = ' + fmtNum(Math.abs(S.I), 1), ax, yW + 30);
+      ctx.font = '11px sans-serif'; ctx.fillStyle = '#5b6b7c'; ctx.fillText('Elektronen/s', ax, yW + 44);
+    } else { ctx.font = '600 14px sans-serif'; ctx.fillText('I = ' + fmtNum(Math.abs(S.I), 1) + ' Elektronen/s', ax, yW + 32); }
+
+    // Drahtausschnitt
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(x0, y0, bw, bh, 10);
+    const gr = ctx.createLinearGradient(0, y0, 0, y0 + bh); gr.addColorStop(0, '#e4e9ef'); gr.addColorStop(1, '#ccd5df');
+    ctx.fillStyle = gr; ctx.fill(); ctx.clip();
+    // Zählfläche (Querschnitt)
+    ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(29,39,51,.35)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x0 + bw / 2, y0); ctx.lineTo(x0 + bw / 2, y0 + bh); ctx.stroke(); ctx.setLineDash([]);
+    // Atomrümpfe (werden mit der Temperatur rötlicher)
+    const tc = Math.min(1, S.T / 600), cIon = mix('#e9a3a3', '#ff5a1f', tc), cIonD = mix('#b85c5c', '#c2410c', tc);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const i of S.ions) {
+      const X = x0 + (i.x + i.ox) * s, Y = y0 + (i.y + i.oy) * s, r = i.r * s;
+      const rg = ctx.createRadialGradient(X - r * 0.35, Y - r * 0.35, r * 0.1, X, Y, r);
+      rg.addColorStop(0, '#fff'); rg.addColorStop(0.35, i.f ? '#b7c4d1' : cIon); rg.addColorStop(1, i.f ? '#6b7b8c' : cIonD);
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(X, Y, r, 0, 7); ctx.fill();
+      if (r > 7) { ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.font = '700 ' + Math.round(r * 1.2) + 'px sans-serif'; ctx.fillText('+', X, Y + 1); }
+    }
+    // Spur des verfolgten Elektrons
+    if (S.follow && S.trail.length > 1) {
+      ctx.strokeStyle = 'rgba(240,140,0,.75)'; ctx.lineWidth = 2; ctx.beginPath();
+      let pen = false;
+      for (const p of S.trail) { if (!p) { pen = false; continue; } const X = x0 + p[0] * s, Y = y0 + p[1] * s; if (pen) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); pen = true; }
+      ctx.stroke();
+    }
+    // Elektronen
+    const re = Math.max(2.5, R_EL * s);
+    ctx.fillStyle = '#1c7ed6'; ctx.beginPath();
+    for (let k = S.follow ? 1 : 0; k < S.els.length; k++) { const e = S.els[k], X = x0 + e.x * s, Y = y0 + e.y * s; ctx.moveTo(X + re, Y); ctx.arc(X, Y, re, 0, 7); }
+    ctx.fill();
+    if (S.follow && S.els[0]) {
+      const e = S.els[0], X = x0 + e.x * s, Y = y0 + e.y * s;
+      ctx.fillStyle = '#ffd43b'; ctx.strokeStyle = '#7a5c00'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, re * 1.9, 0, 7); ctx.fill(); ctx.stroke();
+    }
+    if (!S.closed) {
+      const t = g.narrow ? 'Schalter offen: kein Strom' : 'Schalter offen: nur ungeordnete Bewegung, kein Strom', tw = g.narrow ? 220 : 380;
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.roundRect(cx - tw / 2, y0 + 10, tw, 30, 15); ctx.fill();
+      ctx.fillStyle = '#a51111'; ctx.font = (g.narrow ? '700 13.5px' : '700 15px') + ' sans-serif'; ctx.fillText(t, cx, y0 + 25);
+    }
+    ctx.restore();
+    ctx.strokeStyle = '#8796a8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x0, y0, bw, bh, 10); ctx.stroke();
+    // Anschlüsse
+    if (S.closed && S.U !== 0) {
+      ctx.font = '700 20px sans-serif';
+      ctx.fillStyle = pol > 0 ? '#1c7ed6' : '#d6336c'; ctx.fillText(pol > 0 ? '−' : '+', x0 - 12, ym - 22);
+      ctx.fillStyle = pol > 0 ? '#d6336c' : '#1c7ed6'; ctx.fillText(pol > 0 ? '+' : '−', x0 + bw + 12, ym - 22);
+    }
+    // Beschriftung und Richtungspfeile
+    ctx.fillStyle = '#5b6b7c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (g.narrow) { ctx.font = '11.5px sans-serif'; ctx.fillText('Atomrümpfe (+), freie Elektronen (●)' + (S.fremd ? ', Fremdatome (grau)' : ''), cx, y0 + bh + 13); }
+    else { ctx.font = '13.5px sans-serif'; ctx.fillText('Ausschnitt aus einem Metalldraht (stark vergrößert) –  Atomrümpfe (+),  freie Elektronen (●)' + (S.fremd ? ',  Fremdatome (grau)' : '') + ',  - - - Querschnitt', cx, y0 + bh + 16); }
+    if (S.arrows && S.closed && Math.abs(S.U) > 0.05) {
+      if (g.narrow) {
+        const a = 16, b = 62, m = pol > 0;
+        arrow(ctx, m ? a : b, m ? b : a, y0 + bh + 36, '#1c7ed6', 'Elektronen driften zum Pluspol', true);
+        arrow(ctx, m ? b : a, m ? a : b, y0 + bh + 58, '#d6336c', 'techn. Stromrichtung (+ nach −)', true);
+      } else {
+        const L = Math.min(150, bw * 0.2);
+        arrow(ctx, cx - pol * L / 2 + 70, cx + pol * L / 2 + 70, y0 + bh + 42, '#1c7ed6', 'Elektronen driften zum Pluspol');
+        arrow(ctx, cx + pol * L / 2 + 70, cx - pol * L / 2 + 70, y0 + bh + 66, '#d6336c', 'technische Stromrichtung (von + nach −)');
+      }
+    }
+  }
+
+  // ---------- Bedienung in der Zeichnung ----------
+  function down(sp) {
+    const g = S.geo; if (!g) return;
+    if (sp.x >= g.sw.x && sp.x <= g.sw.x + g.sw.w && sp.y >= g.sw.y && sp.y <= g.sw.y + g.sw.h) { setClosed(!S.closed); return; }
+    const mx = (sp.x - g.x0) / g.s, my = (sp.y - g.y0) / g.s;
+    let best = -1, bd = 28 / g.s;
+    S.els.forEach((e, k) => { const d = Math.hypot(e.x - mx, e.y - my); if (d < bd) { bd = d; best = k; } });
+    if (best >= 0) {                               // angetipptes Elektron verfolgen
+      [S.els[0], S.els[best]] = [S.els[best], S.els[0]]; S.trail = []; S.follow = true;
+      const c = document.getElementById('lFollow'); if (c) c.checked = true;
+    }
+  }
+  function move() { }
+  function up() { }
+  function setClosed(v) { S.closed = v; document.querySelectorAll('#lSw button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'zu') === v)); }
+
+  // ---------- Seitenleiste ----------
+  function slider(id, label, unit, min, max, step, val, dec, fn) {
+    return { html: `<div class="prop"><div class="lbl"><span>${label}</span><b id="${id}v"></b></div><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`,
+      bind() { const r = document.getElementById(id), o = document.getElementById(id + 'v'); const f = () => { fn(+r.value); o.textContent = fmtNum(+r.value, dec) + (unit ? ' ' + unit : ''); }; r.oninput = f; f(); } };
+  }
+  function bar(id, label) { return `<div style="margin:6px 0"><div class="lbl" style="display:flex;justify-content:space-between;gap:8px"><span>${label}</span><b id="${id}t" style="white-space:nowrap"></b></div><div style="height:12px;background:#e9eef4;border-radius:6px;overflow:hidden"><div id="${id}b" style="height:100%;width:0;background:var(--accent)"></div></div></div>`; }
+  function buildSide(side) {
+    if (!S.ions.length) makeIons();
+    const sU = slider('lU', 'Spannung U', 'V', -10, 10, 0.5, S.U, 1, v => S.U = v);
+    const sT = slider('lT', 'Temperatur des Drahtes', 'K', 0, 600, 10, S.T, 0, v => { S.T = v; const c = document.getElementById('lTc'); if (c) c.textContent = '≈ ' + fmtNum(v - 273, 0) + ' °C'; });
+    const sN = slider('lN', 'Freie Elektronen im Ausschnitt', '', 50, 500, 10, S.n, 0, v => S.n = v);
+    const sF = slider('lF', 'Fremdatome (Verunreinigung)', '', 0, 20, 1, S.fremd, 0, v => { if (v !== S.fremd) { S.fremd = v; makeFremd(); } });
+    side.innerHTML = `
+      <h2>Batterie & Schalter</h2><div class="group">${sU.html}
+        <div class="row">${segHTML('lSw', [['zu', 'Schalter zu'], ['offen', 'Schalter offen']], S.closed ? 'zu' : 'offen')}</div>
+        <div class="small">Negative Spannung = Batterie umgepolt.</div></div>
+      <h2>Draht</h2><div class="group">${sT.html}<div class="small" id="lTc" style="margin:-6px 0 8px"></div>${sN.html}${sF.html}</div>
+      <h2>Anzeigen</h2><div class="group">
+        <label class="chk"><input type="checkbox" id="lFollow" ${S.follow ? 'checked' : ''}> Ein Elektron verfolgen (Spur)</label>
+        <label class="chk"><input type="checkbox" id="lArrows" ${S.arrows ? 'checked' : ''}> Richtungspfeile</label>
+        <div class="small">Tipp: Tippe ein Elektron an, um es zu verfolgen.</div></div>
+      <h2>Messwerte <span style="text-transform:none;font-weight:400">(Mittel über 2 s)</span></h2><div class="group">
+        ${bar('lI', 'Stromstärke I')}<div class="small" style="margin-top:-4px">= Elektronen pro Sekunde durch den Querschnitt</div>
+        ${bar('lV', 'Driftgeschwindigkeit')}<div class="small" id="lVinfo" style="margin-top:-4px"></div>
+        ${bar('lR', 'Stöße je Elektron und Sekunde')}</div>
+      <h2>Kennlinie I(U)</h2><div class="group">
+        <canvas id="lPlot" style="width:100%;height:190px;display:block"></canvas>
+        <div class="row"><button class="primary" id="lAdd">📌 Messpunkt</button><button id="lClr">Löschen</button></div>
+        <div class="small" id="lMsg">Stelle eine Spannung ein, warte ein paar Sekunden und nimm einen Messpunkt auf. Wiederhole das bei anderer Temperatur. Farbe = Temperatur.</div></div>
+      <div class="small"><b>Modell:</b> Die freien Elektronen bewegen sich ungeordnet und sehr schnell. Die Spannung bewirkt nur eine kleine, gemeinsame <b>Drift</b> zum Pluspol – das ist der Strom.
+        Stöße mit den Atomrümpfen bremsen die Drift: Das ist der <b>Widerstand</b>. Dabei geben die Elektronen Energie an das Gitter ab – der Draht wird warm.</div>`;
+    [sU, sT, sN, sF].forEach(x => x.bind());
+    bindSeg('lSw', v => setClosed(v === 'zu'));
+    document.getElementById('lFollow').onchange = e => { S.follow = e.target.checked; S.trail = []; };
+    document.getElementById('lArrows').onchange = e => S.arrows = e.target.checked;
+    document.getElementById('lAdd').onclick = () => {
+      const m = document.getElementById('lMsg');
+      if (!S.closed) { m.innerHTML = '<b style="color:#a51111">Erst den Schalter schließen!</b>'; return; }
+      S.points.push({ U: S.U, I: S.I, T: S.T }); drawPlot();
+      m.textContent = `Messpunkt: U = ${fmtNum(S.U, 1)} V, I = ${fmtNum(S.I, 1)} Elektronen/s bei ${fmtNum(S.T, 0)} K`;
+    };
+    document.getElementById('lClr').onclick = () => { S.points = []; drawPlot(); };
+    requestAnimationFrame(drawPlot); updateValues();
+  }
+  function updateValues() {
+    const set = (id, v, max, txt) => { const t = document.getElementById(id + 't'), b = document.getElementById(id + 'b'); if (t) { t.textContent = txt; b.style.width = Math.min(100, Math.abs(v) / max * 100) + '%'; } };
+    set('lI', S.I, 25, fmtNum(S.I, 1) + ' Elektronen/s');
+    set('lV', S.vd, VF, fmtNum(S.vd, 1) + ' Einheiten/s');
+    set('lR', S.rate, 6, fmtNum(S.rate, 2));
+    const vi = document.getElementById('lVinfo');
+    if (vi) vi.textContent = `Ungeordnete Bewegung: ≈ ${VF} Einheiten/s – die Drift beträgt nur ${fmtNum(Math.abs(S.vd) / VF * 100, 0)} % davon.`;
+  }
+  const tCol = T => `hsl(${Math.round(230 - 230 * Math.min(1, T / 600))},80%,45%)`;
+  function drawPlot() {
+    const c = document.getElementById('lPlot'); if (!c) return;
+    const dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; if (!w) return;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    const Imax = Math.max(10, ...S.points.map(p => Math.abs(p.I))) * 1.15;
+    const L = 34, R = w - 8, T = 8, B = h - 24, X = U => L + (U + 10) / 20 * (R - L), Y = I => (T + B) / 2 - I / Imax * (B - T) / 2;
+    ctx.strokeStyle = '#e3e9f0'; ctx.lineWidth = 1;
+    for (let u = -10; u <= 10; u += 5) { ctx.beginPath(); ctx.moveTo(X(u), T); ctx.lineTo(X(u), B); ctx.stroke(); }
+    ctx.strokeStyle = '#5b6b7c'; ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(R, Y(0)); ctx.moveTo(X(0), T); ctx.lineTo(X(0), B); ctx.stroke();
+    ctx.fillStyle = '#5b6b7c'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let u = -10; u <= 10; u += 5) ctx.fillText(u, X(u), B + 3);
+    ctx.fillText('U in V', (L + R) / 2 + 50, B + 3);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(fmtNum(Imax, 0), L - 3, Y(Imax) + 6); ctx.fillText(fmtNum(-Imax, 0), L - 3, Y(-Imax) - 6);
+    ctx.save(); ctx.translate(10, (T + B) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('I in Elektronen/s', 0, 0); ctx.restore();
+    // Ausgleichsgerade durch den Ursprung je Temperatur
+    const byT = {}; for (const p of S.points) (byT[p.T] = byT[p.T] || []).push(p);
+    for (const t in byT) {
+      const ps = byT[t], su = ps.reduce((s, p) => s + p.U * p.U, 0); if (ps.length < 2 || su === 0) continue;
+      const k = ps.reduce((s, p) => s + p.U * p.I, 0) / su;
+      ctx.strokeStyle = tCol(+t); ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(X(-10), Y(-10 * k)); ctx.lineTo(X(10), Y(10 * k)); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.save(); ctx.beginPath(); ctx.rect(L, T, R - L, B - T); ctx.clip();
+    for (const p of S.points) { ctx.fillStyle = tCol(p.T); ctx.beginPath(); ctx.arc(X(p.U), Y(p.I), 4.5, 0, 7); ctx.fill(); }
+    ctx.restore();
+    // Legende der gemessenen Temperaturen
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = '11px sans-serif';
+    Object.keys(byT).map(Number).sort((a, b) => a - b).forEach((t, i) => { ctx.fillStyle = tCol(t); ctx.fillText('● ' + t + ' K', L + 4, T + 8 + i * 13); });
+  }
+  const minSize = () => ({ w: 340, h: 340 });
+  return { frame, down, move, up, buildSide, timeLabel, restart, reset, minSize, state: S };
 })();
 </script>
 <script id="datei">
@@ -2232,7 +2676,7 @@ const Datei = (function () {
   }
   function saveDialog() {
     const lab = currentLab();
-    if (!lab) { alert('Im Reiter „Kondensator“ gibt es keine Schaltung zum Speichern.'); return; }
+    if (!lab) { alert('In diesem Reiter gibt es keine Schaltung zum Speichern.'); return; }
     openDlg('Schaltung speichern', `
       <div class="row"><label>Name: <input id="saveName" style="padding:6px;border-radius:8px;border:1px solid var(--line);width:260px" value="${esc(SCREENS[lab.screen].name + ' ' + new Date().toLocaleDateString('de-AT'))}"></label></div>
       <div class="row"><button class="primary" id="saveFile">⬇️ Als Datei herunterladen (.json)</button><button id="saveBrowser">💾 Im Browser speichern</button></div>
@@ -2358,7 +2802,20 @@ const Datei = (function () {
     const ex = EXAMPLES[i], lab = makeLab(ex.screen); reindex(lab);
     ex.build(lab); reindex(lab);
     App.labs[lab.screen] = lab; setScreen(lab.screen);
-    requestAnimationFrame(() => { resize(); zoomFit(lab, ex.screen === 'ac' ? 370 : 0); if (ex.tools) ex.tools(lab); buildSide(); App.paused && togglePause(); });
+    requestAnimationFrame(() => {
+      resize();
+      zoomFit(lab);                                     // Kamera für die Messgeräte-Startpositionen
+      if (ex.tools) ex.tools(lab);
+      const chs = lab.tools.charts, narrow = App.W < 700;
+      let rb = 0;
+      if (narrow && chs.length) {                       // Handy: Diagramme unten übereinander, Schaltung darüber
+        const h = Math.min(190, Math.max(120, App.H * 0.26));
+        chs.forEach((ch, i) => { ch.w = App.W - 20; ch.h = h; ch.x = 10; ch.y = App.H - (chs.length - i) * (h + 8); });
+        rb = chs.length * (h + 8);
+      }
+      zoomFit(lab, !narrow && ex.screen === 'ac' ? 370 : 0, rb);
+      buildSide(); App.paused && togglePause();
+    });
   }
   function examplesDialog() {
     openDlg('Beispielschaltungen', '<div class="list">' + EXAMPLES.map((e, i) =>
@@ -2378,7 +2835,20 @@ const Datei = (function () {
   App.cv.addEventListener('pointerdown', onCanvasDown);
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
-  window.addEventListener('pointercancel', onPointerUp);
+  window.addEventListener('pointercancel', ev => {
+    // Wischen in der Baukasten-Leiste (Handy): kein Bauteil ablegen
+    const D = App.drag, lab = currentLab();
+    if (D && D.fromPalette && lab) {
+      const e = lab.circuit.elements.find(x => x.id === D.eid);
+      App.drag = null; App.pointers.delete(ev.pointerId);
+      if (e) deleteElement(lab, e);
+      return;
+    }
+    onPointerUp(ev);
+  });
+  new ResizeObserver(resize).observe(document.getElementById('stage'));
+  setSideOpen(!isPhone());
+  document.getElementById('sideBtn').onclick = () => setSideOpen(!App.sideOpen);
   App.cv.addEventListener('wheel', onWheel, { passive: false });
   App.cv.addEventListener('contextmenu', ev => ev.preventDefault());
   window.addEventListener('keydown', onKey);
@@ -2389,7 +2859,7 @@ const Datei = (function () {
   document.getElementById('stepBtn').onclick = () => {
     if (!App.paused) togglePause();
     const st = App.speed < 1 ? 0.005 : 0.05;
-    if (App.screen === 'kondensator') Kond.frame(st); else { const lab = currentLab(); simAdvance(lab, st); }
+    if (special()) specialCall(X => X.frame(st)); else { const lab = currentLab(); simAdvance(lab, st); }
   };
   document.querySelectorAll('#speedSeg button').forEach(b => b.onclick = () => {
     App.speed = +b.dataset.speed; document.querySelectorAll('#speedSeg button').forEach(x => x.classList.toggle('on', x === b));
@@ -2400,6 +2870,7 @@ const Datei = (function () {
   document.getElementById('zoomFit').onclick = () => { const lab = currentLab(); if (lab) zoomFit(lab); };
   document.getElementById('resetBtn').onclick = () => {
     if (App.screen === 'kondensator') { Object.assign(Kond.state, { A: 300, d: 4, Ubat: 6, sw: 'bat', Q: 0, t: 0, data: [] }); buildSide(); return; }
+    if (App.screen === 'leitung') { Leit.reset(); buildSide(); return; }
     const lab = currentLab();
     if (lab.circuit.elements.length && !confirm('Die ganze Schaltung löschen?')) return;
     App.labs[App.screen] = makeLab(App.screen); select(null); buildSide(); updateHint();

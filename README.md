@@ -15,8 +15,15 @@ Funktioniert mit Maus und Touch (Tablet, interaktive Tafel).
 | **Labor Gleichstrom** | zusätzlich realistische (nicht-ohmsche) Lampe, Sicherung, Bleistiftmine, Innenwiderstand der Batterie, Leitungswiderstand, Stoppuhr |
 | **Labor Wechselstrom** | zusätzlich Wechselspannungsquelle, Kondensator, Spule und Zeitdiagramme U(t) und I(t) (beliebig viele) |
 | **Kondensator** | Plattenkondensator: Fläche, Abstand, Spannung, Batterie an/ab, Ladung, Kapazität, Energie, Feldlinien, Voltmeter; Teil „Glühlampe“: Entladung über eine Lampe mit Diagrammen |
+| **Elektronen im Draht** | Teilchenmodell der Stromleitung im Metall: freie Elektronen zwischen schwingenden Atomrümpfen; Spannung (auch umgepolt), Schalter, Temperatur 0–600 K, Elektronenzahl, Fremdatome; Stromstärke (Elektronen/s durch einen Querschnitt), Driftgeschwindigkeit, Stoßrate; ein Elektron verfolgen (antippen); Kennlinie I(U) mit Messpunkten bei verschiedenen Temperaturen. Idee nach einem Java-Applet von H. Fesefeldt (2000), eigenständig umgesetzt |
 
 ## Bedienung
+
+**Am Handy** passt sich die Oberfläche an:
+
+- **Hochformat:** Die Reiter liegen als wischbare Leiste unter dem Titel. Der Baukasten ist eine waagrechte Leiste unter der Arbeitsfläche: Bauteil antippen legt es in die Mitte, nach oben ziehen legt es an eine bestimmte Stelle, seitlich wischen blättert. Die Einstellungen öffnen sich mit **⚙️** als Leiste von unten. In den Reitern „Kondensator“ und „Elektronen im Draht“ sind sie sofort offen. Wird ein Bauteil angetippt, blinkt ⚙️ kurz auf.
+- **Querformat:** Baukasten und Einstellungen bleiben als schmale Spalten. ⚙️ blendet die Einstellungen aus und gibt der Arbeitsfläche mehr Platz.
+- **Zoomen:** mit zwei Fingern. ⤢ passt die Ansicht an. Ist die Fläche klein, wird die Zeichnung im Reiter „Kondensator“ automatisch verkleinert.
 
 - Bauteile aus dem **Baukasten** links auf die Arbeitsfläche ziehen (oder antippen → landet in der Mitte).
 - **Verbinden:** ein Ende (gestrichelter Kreis) auf ein anderes Ende ziehen – es rastet ein (grüner Ring).
@@ -69,6 +76,7 @@ Alle Teile liegen als getrennte `<script>`-Blöcke in `index.html` (keine ES-Mod
 | `labor` | Arbeitsfläche: Drag & Drop, Verbinden, Kamera, Simulationsschleife, Seitenleisten |
 | `werkzeuge` | Voltmeter, berührungsloses Amperemeter, Diagramme, Stoppuhr |
 | `kondensator` | Reiter „Kondensator“ |
+| `leitung` | Reiter „Elektronen im Draht“ (2D-Drude-Modell in Modell-Einheiten: Stöße mit zufälliger neuer Richtung, Beschleunigung ∝ U, Stoßradius wächst mit √T) |
 | `datei` | Speichern/Laden (JSON, localStorage) und Beispielschaltungen |
 | `start` | verdrahtet die Oberfläche und startet |
 
