@@ -45,12 +45,27 @@ header h1{font-size:22px;margin:0 8px 0 0;white-space:nowrap;display:flex;align-
 #tabs button.on{background:var(--bg);color:var(--ink);font-weight:700}
 #fileBtns{display:flex;gap:6px}
 #fileBtns button{background:#2d5480;color:#fff;border-color:#3d6a9c}
-main{display:grid;grid-template-columns:170px 1fr 290px;min-height:0}
-main.nopalette{grid-template-columns:0 1fr 300px}
+main{display:grid;--pw:170px;--sw:290px;grid-template-columns:var(--pw) minmax(0,1fr) var(--sw);grid-template-rows:minmax(0,1fr);min-height:0}
+main.nopalette{--pw:0px;--sw:300px}
+main.palclosed{--pw:0px}
+main:not(.sideopen){--sw:0px}
+#palette{grid-column:1;grid-row:1}
+#stage{grid-column:2;grid-row:1}
+#side{grid-column:3;grid-row:1}
+main.palclosed #palette,main.nopalette #palette,main:not(.sideopen) #side{display:none}
+#palette,#side{scrollbar-width:thin;scrollbar-color:#9fb3c8 transparent;min-height:0}
 #palette{overflow-y:auto;padding:8px;background:var(--panel);border-right:1px solid var(--line)}
+/* Leisten ein-/ausklappen (Computer, Tablet, Handy quer) */
+.edge{position:absolute;top:50%;transform:translateY(-50%);z-index:6;min-height:0;width:24px;height:72px;padding:0;background:#fff;
+  border:1px solid var(--line);color:var(--muted);font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center}
+.edge:hover{background:#eaf2fb;color:var(--accent)}
+#palTgl{left:0;border-left:none;border-radius:0 10px 10px 0}
+#sideTgl{right:0;border-right:none;border-radius:10px 0 0 10px}
+.edge.closed{width:30px;height:auto;padding:12px 0;writing-mode:vertical-rl;font-weight:600;color:var(--accent);border-color:var(--accent);letter-spacing:.03em}
+main.nopalette #palTgl{display:none}
 #palette h2,#side h2{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 4px 6px}
 .tile{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:var(--radius);
-  margin-bottom:8px;padding:4px 2px 6px;background:#fbfdff;cursor:grab;touch-action:none}
+  margin-bottom:8px;padding:4px 2px 6px;background:#fbfdff;cursor:grab;touch-action:pan-y}
 .tile:hover{border-color:var(--accent);background:#f0f7ff}
 .tile canvas{width:150px;height:54px;pointer-events:none}
 .tile span{font-size:14px;text-align:center;line-height:1.15;pointer-events:none}
@@ -61,6 +76,10 @@ main.nopalette{grid-template-columns:0 1fr 300px}
   border:2px dashed #a9b7c6;display:flex;align-items:center;justify-content:center;font-size:32px;pointer-events:none;opacity:.85}
 #trash.hot{background:#ffe3e3;border-color:var(--bad);transform:scale(1.15)}
 #cutBtn{position:absolute;display:none;z-index:5;background:#fff;border:2px solid var(--accent2);border-radius:20px;padding:4px 12px;font-weight:600}
+#delBtn{position:absolute;display:none;z-index:5;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:#fff;border:2px solid var(--bad);font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.2);transform:translate(-50%,-100%)}
+#delBtn:hover{background:#ffe3e3}
+#trash{transition:transform .15s}
+#trash.drag{opacity:1;border-color:var(--bad)}
 #warn{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#ffecec;color:#a51111;border:2px solid #e03131;
   padding:6px 16px;border-radius:20px;font-weight:700;display:none;pointer-events:none}
 #hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#7d8fa3;font-size:20px;text-align:center;pointer-events:none;line-height:1.5}
@@ -92,7 +111,7 @@ dialog .db{padding:14px 16px;max-height:70vh;overflow-y:auto}
 .list .item button:first-child{flex:1}
 #testOut{position:fixed;inset:20px;background:#fff;z-index:100;overflow:auto;padding:16px;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.4);font-family:Consolas,monospace;font-size:14px;display:none}
 #testOut .pass{color:#2f9e44}#testOut .fail{color:#d6336c;font-weight:bold}
-@media (max-width:1000px){ main{grid-template-columns:130px 1fr 240px} .tile canvas{width:118px;height:44px} :root{--fs:14px} }
+@media (max-width:1000px){ main{--pw:130px;--sw:240px} main.nopalette{--sw:260px} .tile canvas{width:118px;height:44px} :root{--fs:14px} }
 .m,#sideBtn{display:none}
 #tabs::-webkit-scrollbar,#palette::-webkit-scrollbar,footer::-webkit-scrollbar{display:none}
 
@@ -105,11 +124,8 @@ dialog .db{padding:14px 16px;max-height:70vh;overflow-y:auto}
   #tabs button{padding:5px 10px;font-size:14px;white-space:nowrap;min-height:32px}
   #fileBtns .t{display:none}
   #fileBtns button{min-height:32px;padding:2px 9px}
-  main{grid-template-columns:104px 1fr 250px}
-  main.nopalette{grid-template-columns:0 1fr 270px}
-  main:not(.sideopen){grid-template-columns:104px 1fr 0}
-  main.nopalette:not(.sideopen){grid-template-columns:0 1fr 0}
-  main:not(.sideopen) #side{display:none}
+  main{--pw:104px;--sw:250px}
+  main.nopalette{--sw:270px}
   #palette{padding:4px}
   #palette h2{font-size:12px;margin:4px 2px}
   .tile{margin-bottom:5px;padding:2px 2px 4px}
@@ -136,8 +152,10 @@ dialog .db{padding:14px 16px;max-height:70vh;overflow-y:auto}
   #tabs{order:3;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px}
   #tabs button{padding:7px 12px;font-size:15px;white-space:nowrap;min-height:38px}
   main,main.nopalette{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto auto}
+  #palette,#stage,#side{grid-column:1}
+  .edge{display:none}
   #stage{grid-row:1}
-  #palette{grid-row:2;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:6px;border-right:none;border-top:1px solid var(--line);scrollbar-width:none;align-items:stretch}
+  #palette,main.palclosed:not(.nopalette) #palette{grid-row:2;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:6px;border-right:none;border-top:1px solid var(--line);scrollbar-width:none;align-items:stretch}
   main.nopalette #palette{display:none}
   #palette h2{display:none}
   .tile{flex:0 0 auto;width:86px;margin:0;padding:3px 2px 4px;touch-action:pan-x}
@@ -157,6 +175,7 @@ dialog .db{padding:14px 16px;max-height:70vh;overflow-y:auto}
   #timeLbl{order:-1;flex:0 0 100%;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
   #speedSeg button{min-width:36px}
   #trash{width:50px;height:50px;font-size:26px;left:8px;bottom:8px}
+  #trash.drag{width:72px;height:72px;font-size:36px;background:#fff5f5}
   #hint{font-size:15px;width:90%}
   #warn{font-size:14px;max-width:94%;text-align:center}
   dialog .db{max-height:75vh}
@@ -190,6 +209,9 @@ dialog .db{padding:14px 16px;max-height:70vh;overflow-y:auto}
       <div id="hint"></div>
       <div id="trash">🗑️</div>
       <button id="cutBtn">✂️ Trennen</button>
+      <button id="delBtn" title="Bauteil löschen">🗑️</button>
+      <button id="palTgl" class="edge" title="Baukasten ein-/ausklappen"></button>
+      <button id="sideTgl" class="edge" title="Einstellungen ein-/ausklappen"></button>
       <div id="warn"></div>
     </div>
     <aside id="side"></aside>
@@ -1420,11 +1442,28 @@ function draw(lab) {
   if (App.selVertex && V(lab, App.selVertex) && elementsAt(lab, App.selVertex).length > 1) {
     const s = toScreen(lab, V(lab, App.selVertex)); cut.style.display = 'block'; cut.style.left = (s.x + 16) + 'px'; cut.style.top = (s.y - 50) + 'px';
   } else cut.style.display = 'none';
+  // Löschknopf über dem ausgewählten Bauteil (nicht während es gezogen wird)
+  const del = document.getElementById('delBtn'), se = selectedElement();
+  if (se && !(App.drag && App.drag.moved)) {
+    const ps = ptsOf(lab, se).map(p => toScreen(lab, p));
+    const x = ps.reduce((s, p) => s + p.x, 0) / ps.length, pad = 50 * lab.cam.s + 8;
+    let y = Math.min(...ps.map(p => p.y)) - pad;                      // Unterkante des Knopfs über dem Bauteil
+    if (y < 50) y = Math.max(...ps.map(p => p.y)) + pad + 44;        // oben kein Platz: unter das Bauteil
+    del.style.display = 'block';
+    del.style.left = Math.max(26, Math.min(App.W - 26, x)) + 'px';
+    del.style.top = Math.min(App.H - 4, y) + 'px';
+  } else del.style.display = 'none';
 }
 
 // ---------- Bedienung ----------
 function evPos(ev) { const r = App.cv.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
-function overTrash(ev) { const r = document.getElementById('trash').getBoundingClientRect(); return ev.clientX >= r.left - 10 && ev.clientX <= r.right + 10 && ev.clientY >= r.top - 10 && ev.clientY <= r.bottom + 10; }
+function overTrash(ev) {
+  const r = document.getElementById('trash').getBoundingClientRect(), m = ev.pointerType === 'touch' ? 30 : 10;
+  if (ev.clientX >= r.left - m && ev.clientX <= r.right + m && ev.clientY >= r.top - m && ev.clientY <= r.bottom + m) return true;
+  // zurück in den Baukasten ziehen = löschen
+  const p = document.getElementById('palette').getBoundingClientRect();
+  return p.width > 0 && p.height > 0 && ev.clientX >= p.left && ev.clientX <= p.right && ev.clientY >= p.top && ev.clientY <= p.bottom;
+}
 function overCanvas(ev) { const r = App.cv.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; }
 
 function onCanvasDown(ev) {
@@ -1478,7 +1517,7 @@ function onPointerMove(ev) {
       const dx = wp.x - D.last.x, dy = wp.y - D.last.y; D.last = wp;
       for (const id of D.group) { const v = V(lab, id); if (v) { v.x += dx; v.y += dy; } }
       const s = findSnap(lab, D.group); lab.snapHint = s ? s.b : null;
-      document.getElementById('trash').classList.toggle('hot', overTrash(ev));
+      const tr = document.getElementById('trash'); tr.classList.add('drag'); tr.classList.toggle('hot', overTrash(ev));
       break;
     }
     case 'vertex': {
@@ -1516,7 +1555,7 @@ function onPointerUp(ev) {
   if (App.pinch) { if (App.pointers.size < 2) App.pinch = null; App.drag = null; return; }
   const D = App.drag; App.drag = null;
   if (!lab || !D) return;
-  lab.snapHint = null; document.getElementById('trash').classList.remove('hot');
+  lab.snapHint = null; document.getElementById('trash').classList.remove('hot', 'drag');
   const e = D.eid && lab.circuit.elements.find(x => x.id === D.eid);
   if (D.kind === 'body' && e) {
     if (D.fromPalette && !D.moved) {         // Tippen auf die Palette: in die Mitte legen
@@ -1704,6 +1743,7 @@ function setScreen(s) {
   if (sp && isPhone() && !App.sideOpen) setSideOpen(true);   // Handy: Regler der Spezial-Reiter gleich zeigen
   document.getElementById('main').classList.toggle('nopalette', sp);
   document.getElementById('trash').style.display = sp ? 'none' : 'flex';
+  document.getElementById('delBtn').style.display = document.getElementById('cutBtn').style.display = 'none';
   document.getElementById('resetBtn').style.display = '';
   ['zoomIn', 'zoomOut', 'zoomFit'].forEach(id => document.getElementById(id).style.visibility = sp ? 'hidden' : 'visible');
   buildPalette(); buildSide(); updateHint();
@@ -1744,6 +1784,14 @@ function setSideOpen(on) {
   App.sideOpen = on;
   document.getElementById('main').classList.toggle('sideopen', on);
   const b = document.getElementById('sideBtn'); b.classList.toggle('on', on); b.classList.remove('ping');
+  const t = document.getElementById('sideTgl'); t.classList.toggle('closed', !on); t.textContent = on ? '▶' : '◀ Einstellungen';
+  requestAnimationFrame(resize);
+}
+/** Baukasten (linke Leiste) ein-/ausklappen */
+function setPalOpen(on) {
+  App.palOpen = on;
+  document.getElementById('main').classList.toggle('palclosed', !on);
+  const t = document.getElementById('palTgl'); t.classList.toggle('closed', !on); t.textContent = on ? '◀' : 'Baukasten ▶';
   requestAnimationFrame(resize);
 }
 /** Handy: auf den Einstellungs-Knopf aufmerksam machen, wenn die Leiste zu ist */
@@ -1755,6 +1803,10 @@ function resize() {
   const st = document.getElementById('stage'), r = st.getBoundingClientRect();
   App.dpr = window.devicePixelRatio || 1; App.W = r.width; App.H = r.height;
   App.cv.width = Math.round(r.width * App.dpr); App.cv.height = Math.round(r.height * App.dpr);
+  // Messgeräte-Fenster im sichtbaren Bereich halten (z. B. nach dem Ausklappen einer Leiste)
+  const lab = currentLab(); if (!lab || !App.W) return;
+  const T = lab.tools, keep = p => { if (!p) return; p.x = Math.max(6, Math.min(App.W - p.w - 6, p.x)); p.y = Math.max(6, Math.min(App.H - Math.min(p.h, 60), p.y)); };
+  keep(T.voltmeter); keep(T.ammeter); keep(T.stopwatch); T.charts.forEach(keep);
 }
 function loop(ts) {
   const dtReal = Math.min(0.05, Math.max(0, (ts - (App.lastTs || ts)) / 1000)); App.lastTs = ts;
@@ -2838,6 +2890,7 @@ const Datei = (function () {
   window.addEventListener('pointercancel', ev => {
     // Wischen in der Baukasten-Leiste (Handy): kein Bauteil ablegen
     const D = App.drag, lab = currentLab();
+    document.getElementById('trash').classList.remove('hot', 'drag');
     if (D && D.fromPalette && lab) {
       const e = lab.circuit.elements.find(x => x.id === D.eid);
       App.drag = null; App.pointers.delete(ev.pointerId);
@@ -2847,8 +2900,10 @@ const Datei = (function () {
     onPointerUp(ev);
   });
   new ResizeObserver(resize).observe(document.getElementById('stage'));
-  setSideOpen(!isPhone());
+  setSideOpen(!isPhone()); setPalOpen(true);
   document.getElementById('sideBtn').onclick = () => setSideOpen(!App.sideOpen);
+  document.getElementById('sideTgl').onclick = () => setSideOpen(!App.sideOpen);
+  document.getElementById('palTgl').onclick = () => setPalOpen(!App.palOpen);
   App.cv.addEventListener('wheel', onWheel, { passive: false });
   App.cv.addEventListener('contextmenu', ev => ev.preventDefault());
   window.addEventListener('keydown', onKey);
@@ -2875,6 +2930,7 @@ const Datei = (function () {
     if (lab.circuit.elements.length && !confirm('Die ganze Schaltung löschen?')) return;
     App.labs[App.screen] = makeLab(App.screen); select(null); buildSide(); updateHint();
   };
+  document.getElementById('delBtn').onclick = () => { const lab = currentLab(), e = selectedElement(); if (lab && e) deleteElement(lab, e); };
   document.getElementById('cutBtn').onclick = () => { const lab = currentLab(); if (lab && App.selVertex) splitVertex(lab, App.selVertex); App.selVertex = null; };
   document.getElementById('btnSave').onclick = Datei.saveDialog;
   document.getElementById('btnLoad').onclick = Datei.loadDialog;

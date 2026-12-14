@@ -31,7 +31,8 @@ Funktioniert mit Maus und Touch (Tablet, interaktive Tafel).
 - **Schalter / Wechselschalter:** antippen schaltet um.
 - **Werte einstellen:** Bauteil antippen → rechts unter „Ausgewählt“ Schieberegler oder Zahl eingeben.
 - **Trennen:** Verbindungspunkt antippen → „✂️ Trennen“.
-- **Löschen:** in den Mülleimer 🗑️ ziehen, Entf-Taste oder „Löschen“-Knopf. „↺ Zurücksetzen“ leert die Arbeitsfläche.
+- **Löschen:** ausgewähltes Bauteil über den runden 🗑️-Knopf daneben löschen, in den Mülleimer 🗑️ oder zurück in den Baukasten ziehen, Entf-Taste oder „Löschen“-Knopf. „↺ Zurücksetzen“ leert die Arbeitsfläche.
+- **Mehr Platz:** Baukasten (links) und Einstellungen (rechts) lassen sich mit den kleinen Laschen am Rand der Arbeitsfläche (◀ / ▶) einklappen und wieder ausklappen. Den Baukasten scrollt man mit dem Mausrad oder am Touchscreen durch senkrechtes Wischen; ein Bauteil zieht man seitlich heraus.
 - **Ansicht:** Hintergrund ziehen = verschieben, Mausrad / zwei Finger = zoomen, „⤢ Anpassen“.
 - **Darstellung:** realistisch ↔ Schaltzeichen (DIN EN 60617), Elektronenfluss ↔ technische Stromrichtung, Werte an Bauteilen ein/aus.
 - **Zeit:** ⏮ Start (Zeit auf 0, Kondensatoren/Spulen wie zu Beginn, Diagramme und Stoppuhr gelöscht),
