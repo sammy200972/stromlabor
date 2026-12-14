@@ -12,18 +12,18 @@ Funktioniert mit Maus und Touch (Tablet, interaktive Tafel).
 | Reiter | Inhalt |
 |---|---|
 | **Einführung** | reduzierter Baukasten: Batterie, Kabel, Lampe, Ein-Aus-Schalter, Wechselschalter, Widerstand, Amperemeter, Voltmeter, Ohmmeter, Materialproben; Voltmeter und berührungsloses Amperemeter |
-| **Labor Gleichstrom** | zusätzlich realistische (nicht-ohmsche) Lampe, Sicherung, Bleistiftmine, Innenwiderstand der Batterie, Leitungswiderstand, Stoppuhr |
+| **Labor Gleichstrom** | zusätzlich realistische (nicht-ohmsche) Lampe, Sicherung, Materialprobe „Bleistiftmine (Graphit)“ mit einstellbarer Länge und Dicke (R = ρ·l/A), Innenwiderstand der Batterie, Leitungswiderstand, Stoppuhr |
 | **Labor Wechselstrom** | zusätzlich Wechselspannungsquelle, Kondensator, Spule und Zeitdiagramme U(t) und I(t) (beliebig viele) |
-| **Kondensator** | Plattenkondensator: Fläche, Abstand, Spannung, Batterie an/ab, Ladung, Kapazität, Energie, Feldlinien, Voltmeter; Teil „Glühlampe“: Entladung über eine Lampe mit Diagrammen |
-| **Elektronen im Draht** | Teilchenmodell der Stromleitung im Metall: freie Elektronen zwischen schwingenden Atomrümpfen; Spannung (auch umgepolt), Schalter, Temperatur 0–600 K, Elektronenzahl, Fremdatome; Stromstärke (Elektronen/s durch einen Querschnitt), Driftgeschwindigkeit, Stoßrate; ein Elektron verfolgen (antippen); Kennlinie I(U) mit Messpunkten bei verschiedenen Temperaturen. Idee nach einem Java-Applet von H. Fesefeldt (2000), eigenständig umgesetzt |
+| **Kondensator** | Plattenkondensator in räumlicher Darstellung, ganz in der Zeichnung bedienbar: Batterieregler auf der Batterie (−1,5 … 1,5 V), grüne Ziehpfeile für Plattenabstand (2–10 mm) und Plattenfläche (100–400 mm²), Schalter zum Anklicken oder Ziehen; viele Ladungen (+/−) auf den Platten und Feldlinien, deren Anzahl mit Q bzw. E wächst; Messbalken für Kapazität, Ladung der oberen Platte und Energie; Stromrichtungs-Pfeile beim Laden und Entladen; Voltmeter aus dem Werkzeugkasten. Teil „Glühlampe“: Schalter mit drei Stellungen, Entladung über die Lampe, wahlweise Diagramme U(t) und I(t). Bedienung und Darstellung angelehnt an die PhET-Simulation „Kapazität Labor: Einstieg“ (University of Colorado Boulder, CC BY 4.0), eigene Umsetzung |
+| **Elektronen im Draht** | Teilchenmodell der Stromleitung im Metall mit den Zusammenhängen des Java-Applets „Modell der Stromleitung“ von Dr. Harm Fesefeldt (2000), eigenständig umgesetzt: 8 × 20 Atomrümpfe, Takt 90 ms; die Spannung beschleunigt die Elektronen zum Pluspol, bei jedem Stoß prallen sie ab und verlieren 25 % ihrer Geschwindigkeit; die Temperatur vergrößert den Wirkungsradius der schwingenden Atomrümpfe. Einstellungen wie im Original: Spannung 0–255 V, Temperatur 0–300 K in 50-K-Schritten, Elektronenzahl 0–1020; dazu Schalter und Fremdatome. **Stromstärke I** = Elektronen, die je Messintervall (≈ 2,8 s) rechts den Ausschnitt verlassen, angezeigt in mA; dazu Driftgeschwindigkeit und Stöße. Alle Größen stehen gleichzeitig in einer Tafel beim Draht („Du stellst ein ⇒ Das bewirkt im Draht“), die Einstellungen lassen sich dort durch Ziehen der Balken ändern; ein Elektron verfolgen (antippen); Kennlinie I(U) mit Messpunkten bei verschiedenen Temperaturen |
 
 ## Bedienung
 
 **Am Handy** passt sich die Oberfläche an:
 
-- **Hochformat:** Die Reiter liegen als wischbare Leiste unter dem Titel. Der Baukasten ist eine waagrechte Leiste unter der Arbeitsfläche: Bauteil antippen legt es in die Mitte, nach oben ziehen legt es an eine bestimmte Stelle, seitlich wischen blättert. Die Einstellungen öffnen sich mit **⚙️** als Leiste von unten. In den Reitern „Kondensator“ und „Elektronen im Draht“ sind sie sofort offen. Wird ein Bauteil angetippt, blinkt ⚙️ kurz auf.
+- **Hochformat:** Die Reiter liegen als wischbare Leiste unter dem Titel. Der Baukasten ist eine waagrechte Leiste unter der Arbeitsfläche: Bauteil antippen legt es in die Mitte, nach oben ziehen legt es an eine bestimmte Stelle, seitlich wischen blättert. Die Einstellungen öffnen sich mit **⚙️** als Leiste von unten. In den Reitern „Kondensator“ und „Elektronen im Draht“ bleiben sie zu, weil dort alles direkt in der Zeichnung bedient wird. Wird ein Bauteil angetippt, blinkt ⚙️ kurz auf.
 - **Querformat:** Baukasten und Einstellungen bleiben als schmale Spalten. ⚙️ blendet die Einstellungen aus und gibt der Arbeitsfläche mehr Platz.
-- **Zoomen:** mit zwei Fingern. ⤢ passt die Ansicht an. Ist die Fläche klein, wird die Zeichnung im Reiter „Kondensator“ automatisch verkleinert.
+- **Zoomen:** mit zwei Fingern. ⤢ passt die Ansicht an. Im Reiter „Kondensator“ passt sich die Zeichnung von selbst an (Hochformat: Anzeigen oben, Schaltung darunter).
 
 - Bauteile aus dem **Baukasten** links auf die Arbeitsfläche ziehen (oder antippen → landet in der Mitte).
 - **Verbinden:** ein Ende (gestrichelter Kreis) auf ein anderes Ende ziehen – es rastet ein (grüner Ring).
@@ -31,6 +31,7 @@ Funktioniert mit Maus und Touch (Tablet, interaktive Tafel).
 - **Schalter / Wechselschalter:** antippen schaltet um.
 - **Werte einstellen:** Bauteil antippen → rechts unter „Ausgewählt“ Schieberegler oder Zahl eingeben.
 - **Trennen:** Verbindungspunkt antippen → „✂️ Trennen“.
+- **Drehen:** mit gedrückter Maustaste (oder dem Finger) den runden ⟳-Griff über dem ausgewählten Bauteil im Kreis ziehen – das Bauteil dreht sich um seine Mitte, in 15°-Schritten (mit Alt stufenlos). Oder ein Ende des Bauteils ziehen: Es dreht sich um das andere Ende (der Mauszeiger wird dort zum Fadenkreuz). Fest verbundene Bauteile drehen mit, Kabel gehen mit. Taste R dreht um 90°.
 - **Löschen:** ausgewähltes Bauteil über den runden 🗑️-Knopf daneben löschen, in den Mülleimer 🗑️ oder zurück in den Baukasten ziehen, Entf-Taste oder „Löschen“-Knopf. „↺ Zurücksetzen“ leert die Arbeitsfläche.
 - **Mehr Platz:** Baukasten (links) und Einstellungen (rechts) lassen sich mit den kleinen Laschen am Rand der Arbeitsfläche (◀ / ▶) einklappen und wieder ausklappen. Den Baukasten scrollt man mit dem Mausrad oder am Touchscreen durch senkrechtes Wischen; ein Bauteil zieht man seitlich heraus.
 - **Ansicht:** Hintergrund ziehen = verschieben, Mausrad / zwei Finger = zoomen, „⤢ Anpassen“.
@@ -76,8 +77,8 @@ Alle Teile liegen als getrennte `<script>`-Blöcke in `index.html` (keine ES-Mod
 | `bauteile` | Bauteil-Definitionen, Zahlenformat, Zeichenfunktionen (realistisch / Schaltzeichen) |
 | `labor` | Arbeitsfläche: Drag & Drop, Verbinden, Kamera, Simulationsschleife, Seitenleisten |
 | `werkzeuge` | Voltmeter, berührungsloses Amperemeter, Diagramme, Stoppuhr |
-| `kondensator` | Reiter „Kondensator“ |
-| `leitung` | Reiter „Elektronen im Draht“ (2D-Drude-Modell in Modell-Einheiten: Stöße mit zufälliger neuer Richtung, Beschleunigung ∝ U, Stoßradius wächst mit √T) |
+| `kondensator` | Reiter „Kondensator“ (eigenes Entwurfsraster 1000 × 620 bzw. 540 × 810, wird auf die Fläche skaliert; alle Bedienelemente in der Zeichnung) |
+| `leitung` | Reiter „Elektronen im Draht“ (Modell nach H. Fesefeldt: Takt 90 ms, Beschleunigung 0,002·U je Takt², Stoß = Spiegelung am Atomrumpf mit Faktor 0,75 plus Zufallsstoß, Wirkungsradius 3,5 + T/50 K, Zählung am rechten Ende je 31 Takte) |
 | `datei` | Speichern/Laden (JSON, localStorage) und Beispielschaltungen |
 | `start` | verdrahtet die Oberfläche und startet |
 
