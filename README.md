@@ -1,0 +1,103 @@
+# ⚡ Stromlabor
+
+Interaktive Simulation für Gleich- und Wechselstromkreise und den Plattenkondensator –
+für den Physikunterricht (AHS, 4. und 7. Klasse). Oberfläche auf Deutsch, eigener Code, eigene Grafiken.
+
+**Alles steckt in einer einzigen Datei: `index.html`.**
+Doppelklick genügt – läuft offline im Browser (Chrome, Edge, Firefox, Safari), ohne Server, ohne Installation.
+Funktioniert mit Maus und Touch (Tablet, interaktive Tafel).
+
+## Reiter
+
+| Reiter | Inhalt |
+|---|---|
+| **Einführung** | reduzierter Baukasten: Batterie, Kabel, Lampe, Ein-Aus-Schalter, Wechselschalter, Widerstand, Amperemeter, Voltmeter, Ohmmeter, Materialproben; Voltmeter und berührungsloses Amperemeter |
+| **Labor Gleichstrom** | zusätzlich realistische (nicht-ohmsche) Lampe, Sicherung, Bleistiftmine, Innenwiderstand der Batterie, Leitungswiderstand, Stoppuhr |
+| **Labor Wechselstrom** | zusätzlich Wechselspannungsquelle, Kondensator, Spule und Zeitdiagramme U(t) und I(t) (beliebig viele) |
+| **Kondensator** | Plattenkondensator: Fläche, Abstand, Spannung, Batterie an/ab, Ladung, Kapazität, Energie, Feldlinien, Voltmeter; Teil „Glühlampe“: Entladung über eine Lampe mit Diagrammen |
+
+## Bedienung
+
+- Bauteile aus dem **Baukasten** links auf die Arbeitsfläche ziehen (oder antippen → landet in der Mitte).
+- **Verbinden:** ein Ende (gestrichelter Kreis) auf ein anderes Ende ziehen – es rastet ein (grüner Ring).
+- **Drehen:** an einem Anschluss eines Bauteils ziehen. **Verschieben:** am Bauteil selbst ziehen.
+- **Schalter / Wechselschalter:** antippen schaltet um.
+- **Werte einstellen:** Bauteil antippen → rechts unter „Ausgewählt“ Schieberegler oder Zahl eingeben.
+- **Trennen:** Verbindungspunkt antippen → „✂️ Trennen“.
+- **Löschen:** in den Mülleimer 🗑️ ziehen, Entf-Taste oder „Löschen“-Knopf. „↺ Zurücksetzen“ leert die Arbeitsfläche.
+- **Ansicht:** Hintergrund ziehen = verschieben, Mausrad / zwei Finger = zoomen, „⤢ Anpassen“.
+- **Darstellung:** realistisch ↔ Schaltzeichen (DIN EN 60617), Elektronenfluss ↔ technische Stromrichtung, Werte an Bauteilen ein/aus.
+- **Zeit:** ⏮ Start (Zeit auf 0, Kondensatoren/Spulen wie zu Beginn, Diagramme und Stoppuhr gelöscht),
+  Pause / Weiter (auch Leertaste), Einzelschritt, normal / langsam.
+  Die Zeit läuft nur, solange ein Stromkreis eingeschaltet (geschlossen) ist – sonst steht „(Stromkreis aus)“ neben der Zeit.
+- **Messgeräte:** Voltmeter (rote und schwarze Messspitze auf Kabel oder Verbindungspunkte legen),
+  berührungsloses Amperemeter (Ring über ein Kabel oder Bauteil halten), Diagramme, Stoppuhr.
+  Im Baukasten gibt es außerdem **Amperemeter, Voltmeter und Ohmmeter als Bauteile** zum Einbauen.
+  Das Ohmmeter misst mit 3 V über 1 kΩ (max. 3 mA), zeigt „OL“ bei offenem Kreis und „Fehler“,
+  wenn im selben Stromkreis eine Spannungsquelle hängt.
+  Bei Diagrammen schaltet ein Klick auf „10 s“ das Zeitfenster um (2 / 5 / 10 / 20 s).
+- **Kurzschluss / Überlast:** Feuer an Batterie und Kabeln, Warnhinweis; Sicherungen brennen durch (rechts „Sicherung ersetzen“).
+
+## Speichern, Laden, Beispiele
+
+- **💾 Speichern:** als JSON-Datei herunterladen (z. B. als Übungsvorlage für die Klasse) oder im Browser speichern.
+- **📂 Laden:** JSON-Datei öffnen oder eine im Browser gespeicherte Schaltung wählen.
+- **📚 Beispiele:** Reihenschaltung, Parallelschaltung, Treppenhausschaltung, Leitfähigkeitsprüfer,
+  RC-Entladung, RLC-Schwingkreis, Resonanz im Reihenschwingkreis.
+
+## Materialliste erweitern
+
+In `index.html` steht ganz oben im Block `<script id="materialien">` die Tabelle `MATERIALIEN`.
+Eine Zeile pro Material, z. B.:
+
+```js
+{ id:'bleistift2', name:'Bleistift (Holz)', gruppe:'isolator', R:1e12, bild:'✏️', form:'block', farbe:'#f2c230', info:'Holz isoliert' },
+```
+
+`R` ist der Widerstand der Probe in Ohm, `bild` ein Emoji (oder leer lassen, dann wird `form` gezeichnet).
+
+## Aufbau des Codes
+
+Alle Teile liegen als getrennte `<script>`-Blöcke in `index.html` (keine ES-Module, damit die Datei auch per Doppelklick läuft):
+
+| Block | Aufgabe |
+|---|---|
+| `materialien` | Tabelle der Materialproben |
+| `engine` | **Physik-Engine**, ohne Grafik/DOM: Knotenpotenzialverfahren (Leitwert-Form der Modified Nodal Analysis), Gauß-Elimination mit Pivotsuche, je Teilschaltung ein Bezugsknoten; Kondensator und Spule über Begleitmodelle der **Trapezregel** (nach Schaltvorgängen 2 Schritte implizites Euler), Schrittweite ≤ 1 ms; realistische Lampe per Fixpunkt-Iteration; ideale Schalter als 0,1 mΩ bzw. 100 GΩ |
+| `tests` | automatische Engine-Tests |
+| `bauteile` | Bauteil-Definitionen, Zahlenformat, Zeichenfunktionen (realistisch / Schaltzeichen) |
+| `labor` | Arbeitsfläche: Drag & Drop, Verbinden, Kamera, Simulationsschleife, Seitenleisten |
+| `werkzeuge` | Voltmeter, berührungsloses Amperemeter, Diagramme, Stoppuhr |
+| `kondensator` | Reiter „Kondensator“ |
+| `datei` | Speichern/Laden (JSON, localStorage) und Beispielschaltungen |
+| `start` | verdrahtet die Oberfläche und startet |
+
+## Automatische Tests
+
+`index.html?test` im Browser öffnen (oder in der Browser-Konsole `showEngineTests()` aufrufen).
+Geprüft werden 21 Fälle mit bekannten Ergebnissen, u. a. Ohmsches Gesetz, Reihen- und Parallelschaltung,
+Knoten- und Maschenregel, Wheatstone-Brücke, Innenwiderstand, Treppenhausschaltung, Kurzschluss,
+Sicherung, nicht-ohmsche Lampe, RC-Zeitkonstante τ = R·C, RL-Kreis τ = L/R,
+LC-Schwingkreis f = 1/(2π√(LC)) und Resonanz im RLC-Kreis mit Wechselspannung, Voltmeter- und Ohmmeter-Bauteil.
+
+## Veröffentlichen auf GitHub Pages
+
+**Variante A – ohne Git (nur im Browser):**
+1. Auf <https://github.com> anmelden → „New repository“ → Name z. B. `stromlabor`, **Public** → „Create repository“.
+2. „uploading an existing file“ anklicken, `index.html` und `README.md` hineinziehen → „Commit changes“.
+3. Im Repository: **Settings → Pages** → „Source: Deploy from a branch“, Branch **main**, Ordner **/ (root)** → „Save“.
+4. Nach 1–2 Minuten ist das Labor erreichbar unter `https://<dein-benutzername>.github.io/stromlabor/`.
+
+**Variante B – mit Git** (Git für Windows: <https://git-scm.com/download/win>):
+
+```powershell
+cd "D:\Mit Claude ein Stromlabor bauen"
+git init -b main
+git add index.html README.md .gitignore
+git commit -m "Stromlabor"
+git remote add origin https://github.com/<dein-benutzername>/stromlabor.git
+git push -u origin main
+```
+
+Danach wie oben unter **Settings → Pages** den Branch `main` auswählen.
+Änderungen später mit `git add -A`, `git commit -m "…"` und `git push` hochladen.
