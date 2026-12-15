@@ -1496,9 +1496,9 @@ function draw(lab) {
     let y = Math.min(...ps.map(p => p.y)) - pad;                      // Unterkante der Knöpfe über dem Bauteil
     if (y < 50) y = Math.max(...ps.map(p => p.y)) + pad + 44;        // oben kein Platz: unter das Bauteil
     const cx = Math.max(52, Math.min(App.W - 52, x)), top = Math.min(App.H - 4, y) + 'px';
-    const isCable = se.type === 'kabel';
-    del.style.display = 'block'; del.style.left = (isCable ? cx : cx + 26) + 'px'; del.style.top = top;
-    rot.style.display = isCable ? 'none' : 'block'; rot.style.left = (cx - 26) + 'px'; rot.style.top = top;
+    const noRot = se.type === 'kabel' || isPhone();                    // Handy: kein Drehgriff (Drehen über ein Ende ziehen)
+    del.style.display = 'block'; del.style.left = (noRot ? cx : cx + 26) + 'px'; del.style.top = top;
+    rot.style.display = noRot ? 'none' : 'block'; rot.style.left = (cx - 26) + 'px'; rot.style.top = top;
   } else del.style.display = rot.style.display = 'none';
 }
 
@@ -1564,7 +1564,7 @@ function onPointerMove(ev) {
     return;
   }
   const sp = evPos(ev), wp = toWorld(lab, sp);
-  if (!D.moved && Math.hypot(sp.x - D.start.x, sp.y - D.start.y) < 5) return;
+  if (!D.moved && Math.hypot(sp.x - D.start.x, sp.y - D.start.y) < (ev.pointerType === 'touch' ? 10 : 5)) return;   // Finger zittern: erst ab 10 px ist es Ziehen statt Tippen
   D.moved = true;
   switch (D.kind) {
     case 'pan': lab.cam.x = D.cam0.x - (sp.x - D.start.x) / lab.cam.s; lab.cam.y = D.cam0.y - (sp.y - D.start.y) / lab.cam.s; break;
@@ -1645,6 +1645,11 @@ function tapElement(lab, e) {
   if (e.type === 'schalter') { e.closed = !e.closed; lab.sim.beSteps = 2; }
   else if (e.type === 'umschalter') { e.pos = e.pos ? 0 : 1; lab.sim.beSteps = 2; }
   select(e.id);
+  // Handy: Antippen öffnet die Einstellungen des Bauteils
+  if (isPhone() && !App.sideOpen) {
+    setSideOpen(true);
+    requestAnimationFrame(() => { renderSelection.last = null; renderSelection(); });
+  }
 }
 function onWheel(ev) {
   ev.preventDefault();
@@ -1721,7 +1726,7 @@ function buildSide() {
     <h2>Ausgewählt</h2>
     <div class="group" id="selBox"></div>
     <div class="small">
-      <b>Bedienung:</b> Bauteile aus dem Baukasten ziehen · Enden aufeinanderziehen verbindet · Drehen: ⟳-Griff oder ein Ende mit gedrückter Maustaste ziehen ·
+      <b>Bedienung:</b> Bauteile aus dem Baukasten ziehen · Enden aufeinanderziehen verbindet · ${isPhone() ? 'Drehen: ein Ende mit dem Finger ziehen · Bauteil antippen öffnet die Einstellungen ·' : 'Drehen: ⟳-Griff oder ein Ende mit gedrückter Maustaste ziehen ·'}
       Schalter antippen schaltet · Knoten antippen → ✂️ trennen · Löschen: in den 🗑️ ziehen oder Entf-Taste ·
       Hintergrund ziehen verschiebt, Mausrad/zwei Finger zoomen · Leertaste = Pause.
     </div>`;
