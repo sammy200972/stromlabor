@@ -1212,6 +1212,20 @@ function deleteElement(lab, e) {
   if (App.selected === e.id) select(null);
   App.selVertex = null; updateHint();
 }
+/** Bauteil von direkt angesteckten Bauteilen lösen (Kabel bleiben an ihm hängen).
+    Gibt true zurück, wenn etwas getrennt wurde. */
+function detachElement(lab, e) {
+  if (e.type === 'kabel') return false;
+  let changed = false;
+  e.v = e.v.map(vid => {
+    const others = elementsAt(lab, vid).filter(x => x !== e && x.type !== 'kabel');
+    if (!others.length) return vid;
+    const v = V(lab, vid), nv = addVertex(lab, v.x, v.y);
+    changed = true; return nv.id;
+  });
+  if (changed) { reindex(lab); App.selVertex = null; }
+  return changed;
+}
 function rigidGroup(lab, vids) {
   const set = new Set(vids), stack = [...vids];
   while (stack.length) {
@@ -1505,11 +1519,19 @@ function draw(lab) {
 // ---------- Bedienung ----------
 function evPos(ev) { const r = App.cv.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
 function overTrash(ev) {
-  const r = document.getElementById('trash').getBoundingClientRect(), m = ev.pointerType === 'touch' ? 30 : 10;
+  const r = document.getElementById('trash').getBoundingClientRect(), m = ev.pointerType === 'touch' ? 34 : 22;
   if (ev.clientX >= r.left - m && ev.clientX <= r.right + m && ev.clientY >= r.top - m && ev.clientY <= r.bottom + m) return true;
   // zurück in den Baukasten ziehen = löschen
   const p = document.getElementById('palette').getBoundingClientRect();
   return p.width > 0 && p.height > 0 && ev.clientX >= p.left && ev.clientX <= p.right && ev.clientY >= p.top && ev.clientY <= p.bottom;
+}
+/** Was am Ende `vid` hängt und in den Papierkorb gezogen werden kann: ein freies Kabel-/Bauteilende
+    oder das einzige Bauteil an diesem Ende */
+function trashTarget(lab, vid) {
+  const els = elementsAt(lab, vid);
+  if (els.length === 1) return els[0];
+  const rig = els.filter(e => e.type !== 'kabel');
+  return rig.length === 1 ? rig[0] : null;
 }
 function overCanvas(ev) { const r = App.cv.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; }
 
@@ -1565,6 +1587,11 @@ function onPointerMove(ev) {
   }
   const sp = evPos(ev), wp = toWorld(lab, sp);
   if (!D.moved && Math.hypot(sp.x - D.start.x, sp.y - D.start.y) < (ev.pointerType === 'touch' ? 10 : 5)) return;   // Finger zittern: erst ab 10 px ist es Ziehen statt Tippen
+  if (!D.moved && D.kind === 'body' && !D.fromPalette && !ev.shiftKey) {
+    // Bauteil wegziehen löst es von direkt angesteckten Bauteilen (Shift: alles zusammen verschieben)
+    const e = lab.circuit.elements.find(x => x.id === D.eid);
+    if (e && detachElement(lab, e)) D.group = rigidGroup(lab, e.v);
+  }
   D.moved = true;
   switch (D.kind) {
     case 'pan': lab.cam.x = D.cam0.x - (sp.x - D.start.x) / lab.cam.s; lab.cam.y = D.cam0.y - (sp.y - D.start.y) / lab.cam.s; break;
@@ -1598,6 +1625,7 @@ function onPointerMove(ev) {
       }
       D.last = wp; D.movedSet = moved;
       const s = findSnap(lab, moved); lab.snapHint = s ? s.b : null;
+      const tr = document.getElementById('trash'); tr.classList.add('drag'); tr.classList.toggle('hot', !!trashTarget(lab, D.vid) && overTrash(ev));
       break;
     }
     case 'rotate': {
@@ -1633,6 +1661,8 @@ function onPointerUp(ev) {
     return;
   }
   if (D.kind === 'vertex') {
+    const te = D.moved && overTrash(ev) && trashTarget(lab, D.vid);
+    if (te) { deleteElement(lab, te); return; }
     if (D.moved) { if (D.movedSet) snapGroup(lab, D.movedSet); App.selVertex = null; }
     else { App.selected = null; App.selVertex = App.selVertex === D.vid ? null : D.vid; renderSelection(); }
     return;
@@ -1727,7 +1757,7 @@ function buildSide() {
     <div class="group" id="selBox"></div>
     <div class="small">
       <b>Bedienung:</b> Bauteile aus dem Baukasten ziehen · Enden aufeinanderziehen verbindet · ${isPhone() ? 'Drehen: ein Ende mit dem Finger ziehen · Bauteil antippen öffnet die Einstellungen ·' : 'Drehen: ⟳-Griff oder ein Ende mit gedrückter Maustaste ziehen ·'}
-      Schalter antippen schaltet · Knoten antippen → ✂️ trennen · Löschen: in den 🗑️ ziehen oder Entf-Taste ·
+      Schalter antippen schaltet · Trennen: Bauteil wegziehen oder Knoten antippen → ✂️${isPhone() ? '' : ' (oder Doppel-/Rechtsklick auf den Knoten; Shift-Ziehen verschiebt alles zusammen)'} · Löschen: in den 🗑️ ziehen oder Entf-Taste ·
       Hintergrund ziehen verschiebt, Mausrad/zwei Finger zoomen · Leertaste = Pause.
     </div>`;
   bindSeg('segView', v => { App.view = v; buildPalette(); });
@@ -3280,7 +3310,15 @@ const Datei = (function () {
   document.getElementById('sideTgl').onclick = () => setSideOpen(!App.sideOpen);
   document.getElementById('palTgl').onclick = () => setPalOpen(!App.palOpen);
   App.cv.addEventListener('wheel', onWheel, { passive: false });
-  App.cv.addEventListener('contextmenu', ev => ev.preventDefault());
+  // Rechtsklick oder Doppelklick auf einen Knoten trennt ihn sofort
+  const cutAt = ev => {
+    ev.preventDefault();
+    const lab = currentLab(); if (!lab || special()) return;
+    const v = hitVertex(lab, toWorld(lab, evPos(ev)), 20 / lab.cam.s);
+    if (v && elementsAt(lab, v.id).length > 1) { splitVertex(lab, v.id); App.selVertex = null; App.drag = null; }
+  };
+  App.cv.addEventListener('contextmenu', cutAt);
+  App.cv.addEventListener('dblclick', cutAt);
   window.addEventListener('keydown', onKey);
   window.addEventListener('resize', resize);
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setScreen(b.dataset.screen));
