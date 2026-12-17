@@ -1545,6 +1545,17 @@ function trashTarget(lab, vid) {
 }
 function overCanvas(ev) { const r = App.cv.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; }
 
+/** Ende/Knoten unter dem Zeiger. Liegt der Zeiger auf dem Körper eines Bauteils, zählt nur ein
+    enger Kreis um dessen Enden (sonst würden kurze Bauteile wie Schalter fast nur gedreht statt verschoben). */
+function pickVertex(lab, wp, touch) {
+  const v = hitVertex(lab, wp, (touch ? 24 : 20) / lab.cam.s); if (!v) return null;
+  const e = hitElement(lab, wp, 0);
+  if (e && e.type !== 'kabel' && e.v.includes(v.id)) {
+    const near = Math.max(12, (touch ? 12 : 9) / lab.cam.s);
+    if (Math.hypot(v.x - wp.x, v.y - wp.y) > near) return null;
+  }
+  return v;
+}
 function onCanvasDown(ev) {
   ev.preventDefault();
   const sp = evPos(ev);
@@ -1561,7 +1572,7 @@ function onCanvasDown(ev) {
   const t = Tools.hit(lab, sp, wp, touch);
   if (t) { App.drag = Object.assign(t, { start: sp, moved: false }); return; }
   const tol = (touch ? 24 : 20) / lab.cam.s;
-  const v = hitVertex(lab, wp, tol);
+  const v = pickVertex(lab, wp, touch);
   if (v) { App.drag = { kind: 'vertex', vid: v.id, start: sp, last: wp, moved: false }; return; }
   const e = hitElement(lab, wp, tol);
   if (e) { App.drag = { kind: 'body', eid: e.id, group: rigidGroup(lab, e.v), start: sp, last: wp, moved: false }; return; }
@@ -1589,7 +1600,7 @@ function onPointerMove(ev) {
   const D = App.drag;
   if (!D) {                                  // Maus ohne gedrückte Taste: Zeiger zeigt, was hier möglich ist
     if (ev.pointerType === 'mouse' && ev.target === App.cv) {
-      const wp = toWorld(lab, evPos(ev)), v = hitVertex(lab, wp, 20 / lab.cam.s);
+      const wp = toWorld(lab, evPos(ev)), v = pickVertex(lab, wp, false);
       App.cv.style.cursor = v && elementsAt(lab, v.id).some(e => e.type !== 'kabel') ? 'crosshair'
         : (v || hitElement(lab, wp, 14 / lab.cam.s)) ? 'grab' : '';
     }
