@@ -1587,6 +1587,20 @@ function onPointerMove(ev) {
   }
   const sp = evPos(ev), wp = toWorld(lab, sp);
   if (!D.moved && Math.hypot(sp.x - D.start.x, sp.y - D.start.y) < (ev.pointerType === 'touch' ? 10 : 5)) return;   // Finger zittern: erst ab 10 px ist es Ziehen statt Tippen
+  if (!D.moved && D.kind === 'vertex' && !ev.shiftKey) {
+    // An der Verbindungsstelle zweier Bauteile ziehen: das Bauteil in Zugrichtung löst sich und wandert mit
+    const rig = elementsAt(lab, D.vid).filter(e => e.type !== 'kabel'), v = V(lab, D.vid);
+    if (rig.length > 1 && v) {
+      const w0 = toWorld(lab, D.start), dx = wp.x - w0.x, dy = wp.y - w0.y;
+      let best = null, bs = -Infinity;
+      for (const e of rig) {
+        const c = elementCenter(lab, e), cx = c.x - v.x, cy = c.y - v.y, d = Math.hypot(cx, cy) || 1;
+        const s = (dx * cx + dy * cy) / d; if (s > bs) { bs = s; best = e; }
+      }
+      Object.assign(D, { kind: 'body', eid: best.id, last: w0 });
+      D.group = rigidGroup(lab, best.v);
+    }
+  }
   if (!D.moved && D.kind === 'body' && !D.fromPalette && !ev.shiftKey) {
     // Bauteil wegziehen löst es von direkt angesteckten Bauteilen (Shift: alles zusammen verschieben)
     const e = lab.circuit.elements.find(x => x.id === D.eid);
