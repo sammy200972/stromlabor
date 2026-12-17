@@ -905,12 +905,12 @@ function drawElement(ctx, e, P, mode, o = {}) {
     }
     case 'widerstand':
       if (real) {
-        lead(ctx, 0, 26); lead(ctx, L - 26, L);
-        const g = ctx.createLinearGradient(0, -12, 0, 12); g.addColorStop(0, '#f4e3bf'); g.addColorStop(0.5, '#e2c48e'); g.addColorStop(1, '#b8955c');
-        ctx.fillStyle = g; rr(ctx, 24, -12, L - 48, 24, 10); ctx.fill();
-        const bands = resistorBands(e.R), xs = [34, 44, 54, L - 36];
-        bands.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(xs[i], -12, 6, 24); });
-      } else { lead(ctx, 0, 28); lead(ctx, L - 28, L); S(); ctx.strokeRect(28, -10, L - 56, 20); }
+        lead(ctx, 0, 30); lead(ctx, L - 30, L);
+        const g = ctx.createLinearGradient(0, -9, 0, 9); g.addColorStop(0, '#f4e3bf'); g.addColorStop(0.5, '#e2c48e'); g.addColorStop(1, '#b8955c');
+        ctx.fillStyle = g; rr(ctx, 28, -9, L - 56, 18, 8); ctx.fill();
+        const bands = resistorBands(e.R), xs = [37, 45, 53, L - 39];
+        bands.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(xs[i], -9, 5, 18); });
+      } else { lead(ctx, 0, 31); lead(ctx, L - 31, L); S(); ctx.strokeRect(31, -8, L - 62, 16); }
       break;
     case 'bleistift':
       if (real) {
@@ -944,14 +944,14 @@ function drawElement(ctx, e, P, mode, o = {}) {
       break;
     }
     case 'schalter': {
-      const a = real ? 18 : 28, b = L - a, ang = e.closed ? 0 : -0.55;
+      const a = real ? 24 : 28, b = L - a, ang = e.closed ? 0 : -0.55;
       if (real) {
         lead(ctx, 0, a); lead(ctx, b, L);
-        ctx.fillStyle = '#c99a62'; rr(ctx, 8, -16, L - 16, 32, 6); ctx.fill(); ctx.strokeStyle = '#8f6534'; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = '#9da5ae'; [a, b].forEach(x => { ctx.beginPath(); ctx.arc(x, 0, 7, 0, 7); ctx.fill(); });
+        ctx.fillStyle = '#c99a62'; rr(ctx, 15, -10, L - 30, 20, 5); ctx.fill(); ctx.strokeStyle = '#8f6534'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#9da5ae'; [a, b].forEach(x => { ctx.beginPath(); ctx.arc(x, 0, 5, 0, 7); ctx.fill(); });
         ctx.save(); ctx.translate(a, 0); ctx.rotate(ang);
-        ctx.fillStyle = '#d8843a'; rr(ctx, -4, -4, b - a + 6, 8, 3); ctx.fill();
-        ctx.fillStyle = '#c92a2a'; rr(ctx, b - a - 18, -9, 20, 18, 5); ctx.fill(); ctx.restore();
+        ctx.fillStyle = '#d8843a'; rr(ctx, -3, -3, b - a + 4, 6, 3); ctx.fill();
+        ctx.fillStyle = '#c92a2a'; rr(ctx, b - a - 13, -6, 14, 12, 4); ctx.fill(); ctx.restore();
       } else {
         lead(ctx, 0, a); lead(ctx, b, L); S();
         ctx.beginPath(); ctx.arc(a, 0, 3.5, 0, 7); ctx.fillStyle = '#111'; ctx.fill();
@@ -963,11 +963,11 @@ function drawElement(ctx, e, P, mode, o = {}) {
     case 'umschalter': {
       const pv = 30, cx = UMS.ax - 20, ay = UMS.ay, tgt = e.pos ? ay : -ay;
       if (real) {
-        ctx.fillStyle = '#c99a62'; rr(ctx, 12, -ay - 16, UMS.ax - 18, 2 * ay + 32, 8); ctx.fill(); ctx.strokeStyle = '#8f6534'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#c99a62'; rr(ctx, 22, -ay - 7, cx - 16, 2 * ay + 14, 6); ctx.fill(); ctx.strokeStyle = '#8f6534'; ctx.lineWidth = 1.5; ctx.stroke();
         lead(ctx, 0, pv); lead(ctx, cx, UMS.ax, -ay); lead(ctx, cx, UMS.ax, ay);
-        ctx.fillStyle = '#9da5ae'; [[pv, 0], [cx, -ay], [cx, ay]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill(); });
-        ctx.strokeStyle = '#d8843a'; ctx.lineWidth = 8; ctx.lineCap = 'round'; line(ctx, pv, 0, cx, tgt);
-        ctx.fillStyle = '#c92a2a'; ctx.beginPath(); ctx.arc((pv + cx) / 2, tgt / 2, 9, 0, 7); ctx.fill();
+        ctx.fillStyle = '#9da5ae'; [[pv, 0], [cx, -ay], [cx, ay]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); });
+        ctx.strokeStyle = '#d8843a'; ctx.lineWidth = 6; ctx.lineCap = 'round'; line(ctx, pv, 0, cx, tgt);
+        ctx.fillStyle = '#c92a2a'; ctx.beginPath(); ctx.arc((pv + cx) / 2, tgt / 2, 6.5, 0, 7); ctx.fill();
         ctx.fillStyle = '#4a3418'; ctx.font = '600 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       } else {
         lead(ctx, 0, pv); lead(ctx, cx, UMS.ax, -ay); lead(ctx, cx, UMS.ax, ay); S();
@@ -992,12 +992,12 @@ function drawElement(ctx, e, P, mode, o = {}) {
       break;
     case 'amperemeter': case 'voltmeter': case 'ohmmeter':
       if (real) {
-        lead(ctx, 0, 16); lead(ctx, L - 16, L);
-        ctx.fillStyle = METER[e.type].farbe; rr(ctx, 14, -26, L - 28, 52, 8); ctx.fill();
-        ctx.fillStyle = '#d7f0c8'; rr(ctx, 20, -20, L - 40, 26, 4); ctx.fill();
-        ctx.fillStyle = '#e03131'; ctx.beginPath(); ctx.arc(L - 26, 16, 4, 0, 7); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(26, 16, 4, 0, 7); ctx.fill();
+        lead(ctx, 0, 18); lead(ctx, L - 18, L);
+        ctx.fillStyle = METER[e.type].farbe; rr(ctx, 16, -19, L - 32, 38, 7); ctx.fill();
+        ctx.fillStyle = '#d7f0c8'; rr(ctx, 20, -15, L - 40, 19, 3); ctx.fill();
+        ctx.fillStyle = '#e03131'; ctx.beginPath(); ctx.arc(L - 27, 11, 3, 0, 7); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(27, 11, 3, 0, 7); ctx.fill();
       } else {
-        const c = L / 2; lead(ctx, 0, c - 18); lead(ctx, c + 18, L); S(); ctx.beginPath(); ctx.arc(c, 0, 18, 0, 7); ctx.fill(); ctx.stroke();
+        const c = L / 2; lead(ctx, 0, c - 15); lead(ctx, c + 15, L); S(); ctx.beginPath(); ctx.arc(c, 0, 15, 0, 7); ctx.fill(); ctx.stroke();
       }
       break;
     case 'kondensator': {
@@ -1073,8 +1073,8 @@ function drawElement(ctx, e, P, mode, o = {}) {
   if (e.type === 'batterie' && !real) textWorld(ctx, '+', loc(F, L / 2 + 16, -18), { bold: true, size: 15 });
   if (METER[e.type]) {
     const M = METER[e.type], s = o.palette ? M.zeichen : M.anzeige(e);
-    if (real) textWorld(ctx, s, loc(F, L / 2, -7), { size: s.length > 9 ? 12 : 14, bold: true, color: '#143' });
-    else { textWorld(ctx, M.zeichen, loc(F, L / 2, 0), { size: 18, bold: true }); if (!o.palette) labels.push([s, 32, { size: 14, bold: true, bg: '#fff', border: '#adb5bd' }]); }
+    if (real) textWorld(ctx, s, loc(F, L / 2, -5.5), { size: s.length > 8 ? 10 : 12, bold: true, color: '#143' });
+    else { textWorld(ctx, M.zeichen, loc(F, L / 2, 0), { size: 15, bold: true }); if (!o.palette) labels.push([s, 32, { size: 14, bold: true, bg: '#fff', border: '#adb5bd' }]); }
   }
   if (e.type === 'material' && real && !o.palette) {
     const mat = materialById(e.mat);
@@ -1181,7 +1181,7 @@ function specialCall(fn) {
 }
 const scaled = (p, k) => ({ x: p.x / k, y: p.y / k });
 function makeLab(screen) {
-  const lab = { screen, circuit: { vertices: [], elements: [] }, nextId: 1, cam: { x: 0, y: 0, s: 1 },
+  const lab = { screen, circuit: { vertices: [], elements: [] }, nextId: 1, cam: { x: 0, y: 0, s: START_ZOOM },
     sim: { t: 0, beSteps: 2 }, res: null, wireR: 1e-4, phase: new Map(), vmap: new Map(), snapHint: null,
     tools: { voltmeter: null, ammeter: null, stopwatch: null, charts: [] } };
   return lab;
@@ -1329,15 +1329,17 @@ function zoomAt(lab, f, sp) {
   const after = toWorld(lab, sp);
   lab.cam.x += before.x - after.x; lab.cam.y += before.y - after.y;
 }
+/** Startgröße der Arbeitsfläche und größter Zoom beim „Anpassen“ (kleiner = Bauteile wirken kleiner) */
+const START_ZOOM = 0.75, FIT_MAX_ZOOM = 1.15;
 function zoomFit(lab, reserveRight = 0, reserveBottom = 0) {
   const vs = lab.circuit.vertices;
-  if (!vs.length) { lab.cam = { x: 0, y: 0, s: 1 }; return; }
+  if (!vs.length) { lab.cam = { x: 0, y: 0, s: START_ZOOM }; return; }
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   vs.forEach(v => { x0 = Math.min(x0, v.x); y0 = Math.min(y0, v.y); x1 = Math.max(x1, v.x); y1 = Math.max(y1, v.y); });
   const small = App.W < 560;                       // Handy: weniger Rand um die Schaltung
   const w = x1 - x0 + (small ? 120 : 220), h = y1 - y0 + (small ? 140 : 240);
   const W = Math.max(200, App.W - reserveRight), H = Math.max(150, App.H - reserveBottom);
-  lab.cam.s = Math.max(small ? 0.25 : 0.3, Math.min(1.6, Math.min(W / w, H / h)));
+  lab.cam.s = Math.max(small ? 0.25 : 0.3, Math.min(FIT_MAX_ZOOM, Math.min(W / w, H / h)));
   lab.cam.x = (x0 + x1) / 2 + (reserveRight / 2) / lab.cam.s; lab.cam.y = (y0 + y1) / 2 + (reserveBottom / 2) / lab.cam.s;
 }
 
