@@ -1215,10 +1215,10 @@ function deleteElement(lab, e) {
 /** Bauteil von direkt angesteckten Bauteilen lösen (Kabel bleiben an ihm hängen).
     Gibt true zurück, wenn etwas getrennt wurde. */
 function detachElement(lab, e) {
-  if (e.type === 'kabel') return false;
   let changed = false;
   e.v = e.v.map(vid => {
-    const others = elementsAt(lab, vid).filter(x => x !== e && x.type !== 'kabel');
+    // Kabel (in der Mitte gegriffen) lösen sich von allem; Bauteile nur von anderen Bauteilen
+    const others = elementsAt(lab, vid).filter(x => x !== e && (e.type === 'kabel' || x.type !== 'kabel'));
     if (!others.length) return vid;
     const v = V(lab, vid), nv = addVertex(lab, v.x, v.y);
     changed = true; return nv.id;
@@ -1611,7 +1611,9 @@ function onPointerMove(ev) {
         if (e.type === 'kabel') { if (cos > cc) { cc = cos; bc = e; } } else if (cos > cr) { cr = cos; br = e; }
       }
       const rigN = els.length - els.filter(e => e.type === 'kabel').length;
-      if (bc && cc > 0.6 && cc >= cr) {
+      // Bauteil + Kabel an der Stelle: immer das Kabel abziehen (das in Zugrichtung passendste);
+      // nur zwischen mehreren Bauteilen ohne klare Kabelrichtung wandert ein Bauteil mit
+      if (bc && (rigN <= 1 || (cc > 0.6 && cc >= cr))) {
         const nv = addVertex(lab, v.x, v.y);
         bc.v = bc.v.map(id => id === D.vid ? nv.id : id); reindex(lab);
         D.vid = nv.id; App.selVertex = null;
