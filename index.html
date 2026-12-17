@@ -45,6 +45,8 @@ header h1{font-size:18px;margin:0 6px 5px 0;white-space:nowrap;display:flex;alig
 #tabs button{background:transparent;color:#dbe7f4;border:none;border-radius:8px 8px 0 0;padding:3px 11px;font-size:13.5px;line-height:1.15;min-height:0;height:36px;white-space:nowrap}
 #tabs button.on{background:var(--bg);color:var(--ink);font-weight:700}
 #fileBtns{display:flex;gap:4px;align-self:flex-start;margin-top:1px}
+footer button.hist{font-size:20px;line-height:1;padding:2px 10px;min-width:40px}
+footer button.hist:disabled{opacity:.35;cursor:default}
 #fileBtns button{background:#2d5480;color:#fff;border-color:#3d6a9c;font-size:12.5px;min-height:0;padding:2px 8px;border-radius:7px}
 main{display:grid;--pw:170px;--sw:290px;grid-template-columns:var(--pw) minmax(0,1fr) var(--sw);grid-template-rows:minmax(0,1fr);min-height:0}
 main.nopalette{--pw:0px;--sw:300px}
@@ -168,8 +170,9 @@ dialog .db{padding:14px 16px;max-height:70vh;overflow-y:auto}
   #matSel{flex:0 0 auto;width:120px;margin:0;align-self:center;font-size:13px}
   #side{grid-row:3;max-height:46vh;border-left:none;border-top:2px solid var(--accent);box-shadow:0 -4px 12px rgba(0,0,0,.08)}
   main:not(.sideopen) #side{display:none}
-  footer{padding:2px 6px 4px;gap:4px}
-  footer button{min-height:40px;min-width:38px;padding:2px 6px}
+  footer{padding:2px 4px 4px;gap:3px}
+  footer button{min-height:40px;min-width:31px;padding:2px 3px}
+  footer button.hist{min-width:31px;padding:2px 3px;font-size:18px}
   footer .t{display:none}
   footer .m{display:inline}
   footer .sp,#zoomIn,#zoomOut{display:none}
@@ -236,6 +239,8 @@ dialog .db{padding:14px 16px;max-height:70vh;overflow-y:auto}
     <button id="zoomFit" title="Ansicht anpassen">⤢<span class="t"> Anpassen</span></button>
     <button id="zoomIn" title="Vergrößern">＋</button>
     <button id="resetBtn" title="Schaltung löschen">↺<span class="t"> Zurücksetzen</span></button>
+    <button id="undoBtn" class="hist" title="Rückgängig (Strg+Z)" aria-label="Rückgängig">↩&#xFE0E;</button>
+    <button id="redoBtn" class="hist" title="Wiederherstellen (Strg+Y)" aria-label="Wiederherstellen">↪&#xFE0E;</button>
     <button id="sideBtn" title="Einstellungen ein-/ausblenden">⚙️<span class="t"> Einstellungen</span></button>
   </footer>
 </div>
@@ -1753,6 +1758,10 @@ function onKey(ev) {
   if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (ev.key === ' ' && special()) { togglePause(); ev.preventDefault(); return; }
   const lab = currentLab(); if (!lab) return;
+  if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (ev.key === 'z' || ev.key === 'Z' || ev.key === 'y' || ev.key === 'Y')) {
+    if (ev.key === 'y' || ev.key === 'Y' || ev.shiftKey) Verlauf.redo(); else Verlauf.undo();
+    ev.preventDefault(); return;
+  }
   if (ev.key === 'Delete' || ev.key === 'Backspace') {
     const e = selectedElement(); if (e) { deleteElement(lab, e); ev.preventDefault(); }
   } else if (ev.key === ' ') { togglePause(); ev.preventDefault(); }
@@ -2003,6 +2012,7 @@ function loop(ts) {
         document.getElementById('timeLbl').textContent = 't = ' + fmtNum(lab.sim.t, 2) + ' s' + (lab.on ? '' : ' (Stromkreis aus)');
       }
     }
+    Verlauf.update();          // Knöpfe ↩/↪ aktivieren; legt für neue Schaltungen den Ausgangszustand an
   } catch (err) { console.error(err); }
   requestAnimationFrame(loop);
 }
@@ -3367,7 +3377,8 @@ const Datei = (function () {
       sec('🗑️ Löschen', [
         'Bauteil oder Kabel (auch an einem Ende gegriffen) in den <b>Papierkorb</b> unten links oder zurück in den Baukasten ziehen.',
         `Bauteil ${tap} → roter Knopf <b>🗑️</b> darüber.${ph ? '' : ' Oder Taste <b>Entf</b>.'}`,
-        '<b>↺ Zurücksetzen</b> löscht die ganze Schaltung.']) +
+        '<b>↺ Zurücksetzen</b> löscht die ganze Schaltung.',
+        `<b>↩ / ↪</b> unten rechts: einen Schritt rückgängig machen bzw. wiederherstellen${ph ? '' : ' (auch Strg+Z / Strg+Y)'}.`]) +
       sec('🎛️ Bauteile einstellen und schalten', [
         `<b>Schalter</b> und <b>Wechselschalter</b> ${tap} schaltet sie um.`,
         `Bauteil ${tap} → unter <b>Ausgewählt</b> ${ph ? '(⚙️ Einstellungen)' : '(rechte Leiste)'} lassen sich Spannung, Widerstand usw. einstellen.`]) +
@@ -3393,6 +3404,67 @@ const Datei = (function () {
       '</div>');
   }
   return { serialize, deserialize, saveDialog, loadDialog, examplesDialog, helpDialog, onFile, closeDlg, loadExample, EXAMPLES };
+})();
+</script>
+<script id="verlauf">
+/* =====================================================================
+   VERLAUF: Rückgängig / Wiederherstellen (je Reiter eigener Verlauf)
+   Nach jeder Benutzeraktion wird der Schaltungszustand verglichen; hat er sich geändert, kommt ein neuer Eintrag dazu.
+   Simulationsgrößen (Ladung, Spulenstrom, durchgebrannte Sicherung) zählen nicht als Änderung.
+   ===================================================================== */
+const Verlauf = (function () {
+  const KEYS = ['id', 'type', 'v', 'U', 'Ri', 'f', 'R', 'closed', 'pos', 'Imax', 'C', 'L', 'mat', 'len', 'dia'];
+  const MAX = 100;
+  const r1 = x => Math.round(x * 10) / 10;
+  function snap(lab) {
+    return JSON.stringify({
+      v: lab.circuit.vertices.map(v => [v.id, r1(v.x), r1(v.y)]),
+      e: lab.circuit.elements.map(e => { const o = {}; KEYS.forEach(k => { if (e[k] !== undefined) o[k] = e[k]; }); return o; }),
+    });
+  }
+  function hist(lab) {
+    if (!lab.hist) lab.hist = { stack: [snap(lab)], idx: 0 };
+    return lab.hist;
+  }
+  /** Vor einer Aktion: Ausgangszustand sichern (falls der Reiter noch keinen Verlauf hat) */
+  function ensure() { const lab = currentLab(); if (lab && !special()) hist(lab); }
+  /** Nach einer Aktion: geänderten Zustand als neuen Eintrag merken */
+  function mark() {
+    const lab = currentLab(); if (!lab || special() || App.drag) { update(); return; }
+    const H = hist(lab), s = snap(lab);
+    if (s !== H.stack[H.idx]) {
+      H.stack = H.stack.slice(0, H.idx + 1); H.stack.push(s);
+      if (H.stack.length > MAX) H.stack.shift();
+      H.idx = H.stack.length - 1;
+    }
+    update();
+  }
+  function restore(lab, s) {
+    const o = JSON.parse(s);
+    lab.circuit.vertices = o.v.map(([id, x, y]) => ({ id, x, y }));
+    lab.circuit.elements = o.e.map(d => {
+      const e = newElementData(d.type); Object.assign(e, d);
+      if (e.type === 'material') e.R = materialR(e);
+      return e;
+    });
+    let mx = 0; [...lab.circuit.vertices, ...lab.circuit.elements].forEach(x => { const m = /(\d+)$/.exec(x.id); if (m) mx = Math.max(mx, +m[1]); });
+    lab.nextId = Math.max(lab.nextId, mx + 1);
+    reindex(lab); lab.snapHint = null; App.selVertex = null; App.drag = null;
+    select(null); updateHint();
+  }
+  function step(d) {
+    const lab = currentLab(); if (!lab || special()) return;
+    mark();                                   // ungemerkte Änderung zuerst sichern
+    const H = hist(lab), i = H.idx + d;
+    if (i < 0 || i >= H.stack.length) return;
+    H.idx = i; restore(lab, H.stack[i]); update();
+  }
+  function update() {
+    const lab = currentLab(), H = lab && !special() ? hist(lab) : null;
+    document.getElementById('undoBtn').disabled = !H || H.idx <= 0;
+    document.getElementById('redoBtn').disabled = !H || H.idx >= H.stack.length - 1;
+  }
+  return { ensure, mark, undo: () => step(-1), redo: () => step(1), update };
 })();
 </script>
 <script id="start">
@@ -3454,7 +3526,8 @@ const Datei = (function () {
     if (App.screen === 'leitung') { Leit.reset(); buildSide(); return; }
     const lab = currentLab();
     if (lab.circuit.elements.length && !confirm('Die ganze Schaltung löschen?')) return;
-    App.labs[App.screen] = makeLab(App.screen); select(null); buildSide(); updateHint();
+    const nl = makeLab(App.screen); nl.hist = lab.hist; nl.cam = { ...lab.cam };   // Zurücksetzen lässt sich rückgängig machen
+    App.labs[App.screen] = nl; select(null); buildSide(); updateHint(); Verlauf.mark();
   };
   document.getElementById('delBtn').onclick = () => { const lab = currentLab(), e = selectedElement(); if (lab && e) deleteElement(lab, e); };
   // Drehgriff: mit gedrückter Maustaste (oder Finger) im Kreis ziehen → Bauteil dreht sich mit (15°-Schritte, Alt = stufenlos)
@@ -3470,6 +3543,15 @@ const Datei = (function () {
   document.getElementById('btnLoad').onclick = Datei.loadDialog;
   document.getElementById('btnExamples').onclick = Datei.examplesDialog;
   document.getElementById('btnHelp').onclick = Datei.helpDialog;
+  // Verlauf: nach jeder Aktion (Loslassen, Klick, Eingabe, Taste) den Zustand merken
+  document.getElementById('undoBtn').onclick = Verlauf.undo;
+  document.getElementById('redoBtn').onclick = Verlauf.redo;
+  const later = () => setTimeout(Verlauf.mark, 0);
+  window.addEventListener('pointerdown', Verlauf.ensure, true);
+  ['pointerup', 'pointercancel', 'click', 'change', 'keyup'].forEach(t => window.addEventListener(t, ev => {
+    if (ev.target && ev.target.closest && ev.target.closest('#undoBtn,#redoBtn')) return;
+    later();
+  }));
   document.getElementById('dlgClose').onclick = Datei.closeDlg;
   document.getElementById('fileIn').onchange = Datei.onFile;
   setScreen('einfuehrung'); resize();
