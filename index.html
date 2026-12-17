@@ -773,15 +773,19 @@ function leadReal(ctx, x1, x2, y = 0) {
   ctx.strokeStyle = '#e39a5b'; ctx.lineWidth = 4.5; line(ctx, x1, y, x2, y);
 }
 function leadSchema(ctx, x1, x2, y = 0) { ctx.lineCap = 'round'; ctx.strokeStyle = '#111'; ctx.lineWidth = 3; line(ctx, x1, y, x2, y); }
+/** Bildschirm-Pixel pro Welteinheit im aktuellen Zeichenkontext */
+function pxPerUnit(ctx) { const t = ctx.getTransform(); return Math.hypot(t.a, t.b) / (App.dpr || window.devicePixelRatio || 1); }
 function textWorld(ctx, s, p, opt = {}) {
   ctx.save();
-  ctx.font = `${opt.bold ? '700 ' : ''}${opt.size || 15}px "Segoe UI",system-ui,sans-serif`;
+  let size = opt.size || 15;
+  if (opt.minPx) size = Math.max(size, opt.minPx / pxPerUnit(ctx));   // nie kleiner als minPx Bildschirm-Pixel
+  ctx.font = `${opt.bold ? '700 ' : ''}${size}px "Segoe UI",system-ui,sans-serif`;
   ctx.textAlign = opt.align || 'center'; ctx.textBaseline = 'middle';
   if (opt.bg) {
-    const w = ctx.measureText(s).width + 10, h = (opt.size || 15) + 8;
-    const x0 = opt.align === 'left' ? p.x - 5 : opt.align === 'right' ? p.x - w + 5 : p.x - w / 2;
-    ctx.fillStyle = opt.bg; rr(ctx, x0, p.y - h / 2, w, h, 6); ctx.fill();
-    if (opt.border) { ctx.strokeStyle = opt.border; ctx.lineWidth = 1; ctx.stroke(); }
+    const pad = size * 0.35, w = ctx.measureText(s).width + 2 * pad, h = size * 1.5;
+    const x0 = opt.align === 'left' ? p.x - pad : opt.align === 'right' ? p.x - w + pad : p.x - w / 2;
+    ctx.fillStyle = opt.bg; rr(ctx, x0, p.y - h / 2, w, h, size * 0.4); ctx.fill();
+    if (opt.border) { ctx.strokeStyle = opt.border; ctx.lineWidth = Math.max(1, size / 14); ctx.stroke(); }
   }
   ctx.fillStyle = opt.color || '#111'; ctx.fillText(s, p.x, p.y);
   ctx.restore();
@@ -1086,9 +1090,15 @@ function drawElement(ctx, e, P, mode, o = {}) {
   }
   if (e.type === 'batterie' && !real) textWorld(ctx, '+', loc(F, L / 2 + 16, -18), { bold: true, size: 15 });
   if (METER[e.type]) {
-    const M = METER[e.type], s = o.palette ? M.zeichen : M.anzeige(e);
-    if (real) textWorld(ctx, s, loc(F, L / 2, -5.5), { size: s.length > 8 ? 10 : 12, bold: true, color: '#143' });
-    else { textWorld(ctx, M.zeichen, loc(F, L / 2, 0), { size: 15, bold: true }); if (!o.palette) labels.push([s, 32, { size: 14, bold: true, bg: '#fff', border: '#adb5bd' }]); }
+    // Messwert immer lesbar: passt er gut lesbar ins Display (waagrecht, ≥ 11 px), steht er dort;
+    // sonst zeigt das Display nur A/V/Ω und der Wert steht in einem Kästchen daneben (mind. 14 px groß).
+    const M = METER[e.type], s = o.palette ? M.zeichen : M.anzeige(e), ppu = pxPerUnit(ctx);
+    const vert = Math.abs(F.ux.x) < 0.5, dSize = s.length > 8 ? 10 : 12;
+    const lSize = Math.max(14, 14 / ppu), lbl = [s, Math.max(32, 22 + 0.75 * lSize), { size: 14, minPx: 14, bold: true, bg: '#fff', border: '#adb5bd' }];
+    if (real) {
+      if (o.palette || (!vert && dSize * ppu >= 11)) textWorld(ctx, s, loc(F, L / 2, -5.5), { size: dSize, bold: true, color: '#143' });
+      else { textWorld(ctx, M.zeichen, loc(F, L / 2, -5.5), { size: 12, bold: true, color: '#143' }); labels.push(lbl); }
+    } else { textWorld(ctx, M.zeichen, loc(F, L / 2, 0), { size: 15, bold: true }); if (!o.palette) labels.push(lbl); }
   }
   if (e.type === 'material' && real && !o.palette) {
     const mat = materialById(e.mat);
