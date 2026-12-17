@@ -1269,9 +1269,19 @@ function snapGroup(lab, moved) {
 }
 /** Bauteil um seine Mitte drehen (ang in Grad, positiv = im Uhrzeigersinn).
     Fest verbundene Bauteile drehen mit, Kabel dehnen sich zu ihren anderen Enden. */
+/** Was beim Drehen von e mitgeht und um welchen Punkt: hängt e mit genau einem Anschluss an anderen
+    Bauteilen, dreht es sich allein um diese Verbindungsstelle (die anderen Bauteile bleiben liegen). */
+function rotationSetup(lab, e) {
+  const shared = e.v.filter(id => elementsAt(lab, id).some(x => x !== e && x.type !== 'kabel'));
+  if (e.v.length === 2 && shared.length === 1) {
+    const free = e.v.find(id => id !== shared[0]), p = V(lab, shared[0]);
+    return { group: new Set([free]), c: { x: p.x, y: p.y } };
+  }
+  return { group: rigidGroup(lab, e.v), c: elementCenter(lab, e) };
+}
 function rotateElement(lab, e, ang) {
   if (!e || e.type === 'kabel') return;
-  const grp = rigidGroup(lab, e.v), c = elementCenter(lab, e);
+  const { group: grp, c } = rotationSetup(lab, e);
   rotateGroup(lab, grp, c.x, c.y, ang);
   snapGroup(lab, grp);
   lab.sim.beSteps = 2;
@@ -1588,17 +1598,27 @@ function onPointerMove(ev) {
   const sp = evPos(ev), wp = toWorld(lab, sp);
   if (!D.moved && Math.hypot(sp.x - D.start.x, sp.y - D.start.y) < (ev.pointerType === 'touch' ? 10 : 5)) return;   // Finger zittern: erst ab 10 px ist es Ziehen statt Tippen
   if (!D.moved && D.kind === 'vertex' && !ev.shiftKey) {
-    // An der Verbindungsstelle zweier Bauteile ziehen: das Bauteil in Zugrichtung löst sich und wandert mit
-    const rig = elementsAt(lab, D.vid).filter(e => e.type !== 'kabel'), v = V(lab, D.vid);
-    if (rig.length > 1 && v) {
-      const w0 = toWorld(lab, D.start), dx = wp.x - w0.x, dy = wp.y - w0.y;
-      let best = null, bs = -Infinity;
-      for (const e of rig) {
-        const c = elementCenter(lab, e), cx = c.x - v.x, cy = c.y - v.y, d = Math.hypot(cx, cy) || 1;
-        const s = (dx * cx + dy * cy) / d; if (s > bs) { bs = s; best = e; }
+    // An einer Verbindungsstelle ziehen: was in Zugrichtung liegt, löst sich
+    //  – ein Kabel (Zug entlang des Kabels): das Kabelende wird abgezogen
+    //  – eines von mehreren Bauteilen: dieses Bauteil wandert mit
+    const els = elementsAt(lab, D.vid), v = V(lab, D.vid);
+    if (els.length > 1 && v) {
+      const w0 = toWorld(lab, D.start), dx = wp.x - w0.x, dy = wp.y - w0.y, dl = Math.hypot(dx, dy) || 1;
+      let bc = null, cc = -2, br = null, cr = -2;
+      for (const e of els) {
+        const t = e.type === 'kabel' ? V(lab, e.v.find(id => id !== D.vid)) : elementCenter(lab, e);
+        const cx = t.x - v.x, cy = t.y - v.y, cos = (dx * cx + dy * cy) / (dl * (Math.hypot(cx, cy) || 1));
+        if (e.type === 'kabel') { if (cos > cc) { cc = cos; bc = e; } } else if (cos > cr) { cr = cos; br = e; }
       }
-      Object.assign(D, { kind: 'body', eid: best.id, last: w0 });
-      D.group = rigidGroup(lab, best.v);
+      const rigN = els.length - els.filter(e => e.type === 'kabel').length;
+      if (bc && cc > 0.6 && cc >= cr) {
+        const nv = addVertex(lab, v.x, v.y);
+        bc.v = bc.v.map(id => id === D.vid ? nv.id : id); reindex(lab);
+        D.vid = nv.id; App.selVertex = null;
+      } else if (rigN > 1) {
+        Object.assign(D, { kind: 'body', eid: br.id, last: w0 });
+        D.group = rigidGroup(lab, br.v);
+      }
     }
   }
   if (!D.moved && D.kind === 'body' && !D.fromPalette && !ev.shiftKey) {
@@ -1623,7 +1643,9 @@ function onPointerMove(ev) {
       if (!rig.length) { v.x = wp.x; v.y = wp.y; moved = new Set([D.vid]); }
       else {
         const grp = rigidGroup(lab, [D.vid]);
-        const rigEls = lab.circuit.elements.filter(e => e.type !== 'kabel' && e.v.some(id => grp.has(id)));
+        let rigEls = lab.circuit.elements.filter(e => e.type !== 'kabel' && e.v.some(id => grp.has(id)));
+        // Ende eines Bauteils, das am anderen Ende an weiteren Bauteilen hängt: nur dieses Bauteil dreht sich
+        if (rigEls.length > 1 && rig.length === 1 && rig[0].type !== 'umschalter' && rig[0].v.length === 2) rigEls = rig;
         if (rigEls.length === 1) {              // Bauteil um den anderen Anschluss (bzw. die Mitte) drehen
           const e = rigEls[0], ps = ptsOf(lab, e);
           const piv = e.type === 'umschalter' ? { x: ps.reduce((s, p) => s + p.x, 0) / 3, y: ps.reduce((s, p) => s + p.y, 0) / 3 } : ps[e.v[0] === D.vid ? 1 : 0];
@@ -1678,7 +1700,15 @@ function onPointerUp(ev) {
     const te = D.moved && overTrash(ev) && trashTarget(lab, D.vid);
     if (te) { deleteElement(lab, te); return; }
     if (D.moved) { if (D.movedSet) snapGroup(lab, D.movedSet); App.selVertex = null; }
-    else { App.selected = null; App.selVertex = App.selVertex === D.vid ? null : D.vid; renderSelection(); }
+    else {
+      // Doppeltipp (auch am Handy) auf einen Knoten trennt ihn sofort
+      const now = performance.now(), lt = App.lastVertexTap;
+      App.lastVertexTap = { vid: D.vid, t: now };
+      if (lt && lt.vid === D.vid && now - lt.t < 450 && elementsAt(lab, D.vid).length > 1) {
+        splitVertex(lab, D.vid); App.selVertex = null; App.lastVertexTap = null; return;
+      }
+      App.selected = null; App.selVertex = App.selVertex === D.vid ? null : D.vid; renderSelection();
+    }
     return;
   }
   if (D.kind === 'pan') { if (!D.moved) { select(null); } return; }
@@ -3362,8 +3392,8 @@ const Datei = (function () {
   document.getElementById('rotBtn').addEventListener('pointerdown', ev => {
     const lab = currentLab(), e = selectedElement(); if (!lab || !e) return;
     ev.preventDefault();
-    const c = elementCenter(lab, e), sp = evPos(ev), wp = toWorld(lab, sp);
-    App.drag = { kind: 'rotate', eid: e.id, group: rigidGroup(lab, e.v), c, a0: Math.atan2(wp.y - c.y, wp.x - c.x), applied: 0, start: sp, moved: false };
+    const { group, c } = rotationSetup(lab, e), sp = evPos(ev), wp = toWorld(lab, sp);
+    App.drag = { kind: 'rotate', eid: e.id, group, c, a0: Math.atan2(wp.y - c.y, wp.x - c.x), applied: 0, start: sp, moved: false };
     document.body.style.cursor = 'grabbing';
   });
   document.getElementById('cutBtn').onclick = () => { const lab = currentLab(); if (lab && App.selVertex) splitVertex(lab, App.selVertex); App.selVertex = null; };
