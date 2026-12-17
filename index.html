@@ -199,6 +199,7 @@ dialog .db{padding:14px 16px;max-height:70vh;overflow-y:auto}
       <button data-screen="leitung">Elektronen im Draht</button>
     </nav>
     <div id="fileBtns">
+      <button id="btnHelp" title="Steuerung: so wird das Stromlabor bedient">❓<span class="t"> Steuerung</span></button>
       <button id="btnExamples" title="Beispielschaltungen laden">📚<span class="t"> Beispiele</span></button>
       <button id="btnSave" title="Schaltung speichern">💾<span class="t"> Speichern</span></button>
       <button id="btnLoad" title="Schaltung laden">📂<span class="t"> Laden</span></button>
@@ -3336,7 +3337,58 @@ const Datei = (function () {
       `<button data-ex="${i}"><b>${e.name}</b> <span class="small">(${SCREENS[e.screen].name})</span><br><span class="small">${e.info}</span></button>`).join('') + '</div>');
     document.querySelectorAll('#dlgBody [data-ex]').forEach(b => b.onclick = () => { closeDlg(); loadExample(+b.dataset.ex); });
   }
-  return { serialize, deserialize, saveDialog, loadDialog, examplesDialog, onFile, closeDlg, loadExample, EXAMPLES };
+  /** Menüpunkt „Steuerung“: die ganze Bedienung auf einen Blick (Handy: Finger-Formulierungen) */
+  function helpDialog() {
+    const ph = isPhone(), tap = ph ? 'antippen' : 'anklicken', T = ph ? 'Tippe' : 'Klicke';
+    const sec = (t, items) => `<h3 style="margin:14px 0 4px;font-size:17px;color:#1f3b5c">${t}</h3><ul style="margin:0;padding-left:20px;line-height:1.45">` + items.map(i => `<li>${i}</li>`).join('') + '</ul>';
+    openDlg('Steuerung des Stromlabors', `<div class="small" style="font-size:15px">` +
+      sec('🧰 Bauteile holen', [
+        ph ? 'Bauteil im <b>Baukasten</b> (Leiste unten) antippen → es erscheint in der Mitte. Oder nach oben auf die Arbeitsfläche ziehen.'
+           : 'Bauteil aus dem <b>Baukasten</b> links auf die Arbeitsfläche ziehen – oder anklicken, dann erscheint es in der Mitte.',
+        '<b>Materialprobe:</b> zuerst im Auswahlfeld das Material wählen, dann die Probe holen.',
+        '<b>📚 Beispiele</b> lädt fertige Schaltungen.']) +
+      sec('🔗 Verbinden', [
+        'Ein <b>Ende</b> (gestrichelter Kreis) auf ein anderes Ende ziehen. Ein grüner Kreis zeigt, wo es einrastet.',
+        'Kabel lassen sich beliebig lang ziehen; Bauteile können auch direkt aneinandergesteckt werden.']) +
+      sec('✂️ Trennen', [
+        '<b>Bauteil oder Kabel wegziehen</b> – es löst sich von dem, woran es steckt.',
+        'An einer <b>Verbindungsstelle</b> ziehen: Steckt dort ein Kabel, wird es abgezogen; bei zwei Bauteilen löst sich das, in dessen Richtung man zieht.',
+        ph ? '<b>Doppeltipp</b> auf einen Verbindungspunkt trennt ihn sofort.' : '<b>Doppelklick</b> oder <b>Rechtsklick</b> auf einen Verbindungspunkt trennt ihn sofort.',
+        `Verbindungspunkt einmal ${tap} → Knopf <b>✂️ Trennen</b>.`]) +
+      sec('✋ Verschieben und 🔄 Drehen', [
+        `<b>Verschieben:</b> Bauteil in der Mitte greifen und ziehen.${ph ? '' : ' Der Mauszeiger zeigt dort eine Hand.'}`,
+        `<b>Drehen:</b> ein <b>Ende</b> (gestrichelter Kreis) greifen und im Kreis ziehen.${ph ? '' : ' Oder den Griff <b>⟳</b> über dem ausgewählten Bauteil im Kreis ziehen (15°-Schritte, mit Alt stufenlos), oder Taste <b>R</b> (Shift+R = andersherum).'}`,
+        'Hängt ein Bauteil mit einem Ende an einem anderen Bauteil, dreht es sich um diese Verbindungsstelle.',
+        ph ? '' : '<b>Shift</b> gedrückt halten beim Ziehen: zusammengesteckte Bauteile werden gemeinsam verschoben.'].filter(Boolean)) +
+      sec('🗑️ Löschen', [
+        'Bauteil oder Kabel (auch an einem Ende gegriffen) in den <b>Papierkorb</b> unten links oder zurück in den Baukasten ziehen.',
+        `Bauteil ${tap} → roter Knopf <b>🗑️</b> darüber.${ph ? '' : ' Oder Taste <b>Entf</b>.'}`,
+        '<b>↺ Zurücksetzen</b> löscht die ganze Schaltung.']) +
+      sec('🎛️ Bauteile einstellen und schalten', [
+        `<b>Schalter</b> und <b>Wechselschalter</b> ${tap} schaltet sie um.`,
+        `Bauteil ${tap} → unter <b>Ausgewählt</b> ${ph ? '(⚙️ Einstellungen)' : '(rechte Leiste)'} lassen sich Spannung, Widerstand usw. einstellen.`]) +
+      sec('📏 Messen', [
+        '<b>Amperemeter, Voltmeter, Ohmmeter</b> gibt es als Bauteile im Baukasten: Amperemeter in den Stromkreis (Reihe), Voltmeter parallel zum Bauteil, Ohmmeter nur ohne Spannungsquelle.',
+        `In den Einstellungen unter <b>Messgeräte</b> gibt es zusätzlich Messgeräte mit Messspitzen: Spitzen an Kabel oder Anschlüsse ziehen, das Gehäuse lässt sich verschieben, ✕ schließt es.`,
+        'In den Laboren: <b>⏱️ Stoppuhr</b>; im Wechselstrom-Labor <b>Diagramme U(t) und I(t)</b>.']) +
+      sec('👁️ Darstellung', [
+        '<b>Realistisch</b> oder <b>Schaltzeichen</b>.',
+        'Stromfluss als <b>Elektronen</b>, in <b>technischer Stromrichtung</b> oder ausgeblendet; Werte an den Bauteilen ein-/ausblenden.',
+        ph ? '<b>⚙️</b> unten rechts öffnet und schließt die Einstellungen.' : 'Die Pfeile am Rand klappen Baukasten und Einstellungen ein und aus.']) +
+      sec('🔍 Ansicht', [
+        ph ? 'Mit <b>zwei Fingern</b> zoomen, mit einem Finger auf freier Fläche verschieben.' : '<b>Mausrad</b> zoomt, freie Fläche ziehen verschiebt die Ansicht.',
+        '<b>－ / ＋</b> zoomen, <b>⤢ Anpassen</b> zeigt die ganze Schaltung.']) +
+      sec('⏯️ Zeit', [
+        `<b>⏸ Pause / ▶ Weiter</b>${ph ? '' : ' (Leertaste)'}, <b>⏭ Schritt</b> = ein kleiner Zeitschritt.`,
+        '<b>⏮ Start</b> setzt die Zeit auf 0 (Kondensatoren leer, Sicherungen ganz).',
+        '<b>normal / langsam</b>: Zeitlupe zehnmal langsamer.']) +
+      sec('💾 Speichern', [
+        '<b>Speichern</b> legt die Schaltung im Browser ab oder lädt sie als Datei herunter; <b>Laden</b> holt sie wieder.']) +
+      sec('🧪 Kondensator und Elektronen im Draht', [
+        'Diese Reiter werden direkt in der Zeichnung bedient (Regler, Pfeile, Schalter ziehen bzw. antippen). Die Erklärung steht jeweils in den Einstellungen.']) +
+      '</div>');
+  }
+  return { serialize, deserialize, saveDialog, loadDialog, examplesDialog, helpDialog, onFile, closeDlg, loadExample, EXAMPLES };
 })();
 </script>
 <script id="start">
@@ -3413,6 +3465,7 @@ const Datei = (function () {
   document.getElementById('btnSave').onclick = Datei.saveDialog;
   document.getElementById('btnLoad').onclick = Datei.loadDialog;
   document.getElementById('btnExamples').onclick = Datei.examplesDialog;
+  document.getElementById('btnHelp').onclick = Datei.helpDialog;
   document.getElementById('dlgClose').onclick = Datei.closeDlg;
   document.getElementById('fileIn').onchange = Datei.onFile;
   setScreen('einfuehrung'); resize();
