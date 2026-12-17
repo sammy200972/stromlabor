@@ -705,7 +705,7 @@ const DEFS = {
   bleistift:     { name: 'Bleistiftmine', len: 120, props: [P('R', 'Widerstand', 'Ω', 1, 200, 1, 25)] },
   material:      { name: 'Materialprobe', len: 120, props: [] },
 };
-const UMS = { ax: 100, ay: 36 };   // Geometrie des Wechselschalters: gemeinsamer Anschluss (0,0), A (100,−36), B (100,36)
+const UMS = { ax: 76, ay: 27 };   // Geometrie des Wechselschalters: gemeinsamer Anschluss (0,0), A (76,−27), B (76,27); früher 100/36
 
 // ---------- Zahlen auf Deutsch ----------
 function fmtNum(x, d = 2) {
@@ -744,14 +744,16 @@ function frameOf(e, P) {
     const o = P[0], m = { x: (P[1].x + P[2].x) / 2, y: (P[1].y + P[2].y) / 2 };
     let dx = m.x - o.x, dy = m.y - o.y, L = Math.hypot(dx, dy) || 1;
     let ex = P[2].x - P[1].x, ey = P[2].y - P[1].y, L2 = Math.hypot(ex, ey) || 1;
-    return { o, ux: { x: dx / L, y: dy / L }, uy: { x: ex / L2, y: ey / L2 }, L: UMS.ax };
+    // Maßstab k aus den echten Anschlüssen: ältere (größere) gespeicherte Wechselschalter werden passend größer gezeichnet
+    const k = L / UMS.ax;
+    return { o, ux: { x: dx / L * k, y: dy / L * k }, uy: { x: ex / L2 * k, y: ey / L2 * k }, L: UMS.ax, k };
   }
   const a = P[0], b = P[1], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
   return { o: a, ux: { x: dx / L, y: dy / L }, uy: { x: -dy / L, y: dx / L }, L };
 }
 const loc = (F, x, y) => ({ x: F.o.x + F.ux.x * x + F.uy.x * y, y: F.o.y + F.ux.y * x + F.uy.y * y });
 const applyFrame = (ctx, F) => ctx.transform(F.ux.x, F.ux.y, F.uy.x, F.uy.y, F.o.x, F.o.y);
-function toLocal(F, p) { const dx = p.x - F.o.x, dy = p.y - F.o.y; return { x: dx * F.ux.x + dy * F.ux.y, y: dx * F.uy.x + dy * F.uy.y }; }
+function toLocal(F, p) { const dx = p.x - F.o.x, dy = p.y - F.o.y, k2 = (F.k || 1) * (F.k || 1); return { x: (dx * F.ux.x + dy * F.ux.y) / k2, y: (dx * F.uy.x + dy * F.uy.y) / k2 }; }
 function distSeg(p, a, b) {
   const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
   let t = l2 ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2 : 0; t = Math.max(0, Math.min(1, t));
@@ -969,9 +971,9 @@ function drawElement(ctx, e, P, mode, o = {}) {
       break;
     }
     case 'umschalter': {
-      const pv = 30, cx = UMS.ax - 20, ay = UMS.ay, tgt = e.pos ? ay : -ay;
+      const pv = 22, cx = UMS.ax - 16, ay = UMS.ay, tgt = e.pos ? ay : -ay;
       if (real) {
-        ctx.fillStyle = '#c99a62'; rr(ctx, 22, -ay - 7, cx - 16, 2 * ay + 14, 6); ctx.fill(); ctx.strokeStyle = '#8f6534'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#c99a62'; rr(ctx, 15, -ay - 7, cx - 9, 2 * ay + 14, 6); ctx.fill(); ctx.strokeStyle = '#8f6534'; ctx.lineWidth = 1.5; ctx.stroke();
         lead(ctx, 0, pv); lead(ctx, cx, UMS.ax, -ay); lead(ctx, cx, UMS.ax, ay);
         ctx.fillStyle = '#9da5ae'; [[pv, 0], [cx, -ay], [cx, ay]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); });
         ctx.strokeStyle = '#d8843a'; ctx.lineWidth = 6; ctx.lineCap = 'round'; line(ctx, pv, 0, cx, tgt);
@@ -1130,7 +1132,7 @@ function drawPaletteIcon(canvas, type, mode, extra) {
   const bh = type === 'umschalter' ? 2 * UMS.ay + 30 : ((type === 'lampe' || type === 'lampeReal') && mode === 'real' ? 80 : 56);
   // kleine, ruhige Bilder: höchstens Maßstab 0,5 (hohe Bauteile wie Wechselschalter und Glühlampe 0,42)
   const tall = type === 'umschalter' || ((type === 'lampe' || type === 'lampeReal') && mode === 'real');
-  const s = Math.min((w - 8) / bw, (h - 4) / bh, type === 'umschalter' ? 0.3 : tall ? 0.42 : 0.5);
+  const s = Math.min((w - 8) / bw, (h - 4) / bh, type === 'umschalter' ? 0.36 : tall ? 0.42 : 0.5);
   const cy = (type === 'lampe' || type === 'lampeReal') && mode === 'real' ? h / 2 + 22 * s : h / 2;
   ctx.translate(w / 2 - bw * s / 2, cy); ctx.scale(s, s);
   drawElement(ctx, e, P, mode, { palette: true });
