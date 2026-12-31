@@ -2478,6 +2478,8 @@ function naechsteKante(L, p) {
   let b = null, bd = 9; for (let s = 0; s < 4; s++) { const k = kante(i, j, s), q = kantePos(L, k), d = Math.hypot(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; b = k; } } return b;
 }
 
+/** Tempo der Ladungen: ab 0,2 A proportional zur Stromstärke, darunter gestaucht, damit man auch bei wenigen mA sieht, dass Strom fließt */
+const tempo = I => { const a = Math.abs(I || 0); return a < 1e-6 ? 0 : Math.sign(I) * (a >= 0.2 ? Math.min(500, a * 55) : 11 * Math.pow(a / 0.2, 0.25)); };
 const beinStrom = e => e._bein || (e._bein = seitenVon(e).map(() => ({ _I: 0, _ph: 0 })));
 /** Knoten mit den wenigsten Nachbarn zuerst: Dann bleibt das Gleichungssystem beim Lösen fast leer (Minimum-Degree-Verfahren) */
 function reihenfolge(vs, els) {
@@ -2535,8 +2537,8 @@ function rechne(L, dT) {
     L.res = Engine.advance(L.sim, L.circuit, dT, { dtMax: Math.min(L.dt || 1e-3, gr) }); L.last = (L.last || 0) * 0.9 + (performance.now() - t0) * 0.1; L.dt = L.last > 5 ? Math.min(2e-3, (L.dt || 1e-3) * 1.1) : L.last < 2 ? Math.max(1e-3, (L.dt || 1e-3) / 1.05) : L.dt || 1e-3;
     if (L.res && L.res.events.length) { ton(90, 0.25); ui.dirty(); }
     const dir = S.strom === 'elektronen' ? -1 : 1;
-    for (const e of L.circuit.elements) e._ph = (e._ph || 0) + dir * Math.max(-500, Math.min(500, (e._I || 0) * 55)) * dT;
-    for (const e of L.els) if (e._bein) e._bein.forEach((b, k) => { b._I = (e._bI || [])[k] || 0; b._ph += dir * Math.max(-500, Math.min(500, b._I * 55)) * dT; });
+    for (const e of L.circuit.elements) e._ph = (e._ph || 0) + dir * tempo(e._I) * dT;
+    for (const e of L.els) if (e._bein) e._bein.forEach((b, k) => { b._I = (e._bI || [])[k] || 0; b._ph += dir * tempo(b._I) * dT; });
     if (L.uhr.an) L.uhr.t += dT;
     for (const c of L.charts) { const e = L.els.find(x => x.id === c.id); if (e) c.data.push([L.sim.t, messwert(e, c.kind)]); while (c.data.length && c.data[0][0] < L.sim.t - c.win * 1.05) c.data.shift(); }
   } else L.res = Engine.snapshot(L.sim, L.circuit);
@@ -2779,11 +2781,13 @@ const rahmen = new THREE.Mesh(new RoundedBoxGeometry(G * 1.03, 1, G * 1.03, 2, 0
 const hoverR = new THREE.Mesh(rahmen.geometry, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.22, depthWrite: false })); hoverR.renderOrder = 4; bausteine.add(hoverR);
 const geist = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(G * 0.98, 0.006, G * 0.98), new THREE.MeshBasicMaterial({ color: '#40e080', transparent: true, opacity: 0.6, depthWrite: false })); m.renderOrder = 4; m.visible = false; bausteine.add(m); return m; });
 const mq = new THREE.Matrix4(), qq = new THREE.Quaternion(), eins = V3(1, 1, 1), hoch = V3(0, 1, 0), vA = V3(0, 0, 0), vB = V3(0, 0, 0);
+/** Ladungen nur dort zeigen, wo wirklich Strom fließt (über 1 µA). Kurzes Nachhalten, damit sie beim Nulldurchgang von Wechselstrom nicht flackern */
+function fliesst(L, k) { if (!L.on) { k._fl = 0; return false; } const t = performance.now(); if (Math.abs(k._I || 0) > 1e-6) k._fl = t; else if (App.paused) return !!k._fl; else if (k._fl && t - k._fl > 250) k._fl = 0; return !!k._fl; }
 function ladungen(L) {
   const elek = S.strom === 'elektronen', M1 = elek ? qE : qT; let n = 0; qE.count = qT.count = 0;
   if (S.strom === 'aus') return; const SP = 26 * G / 100;
   for (const e of L.els) { const a = ansicht.get(e); if (!a || !a.wege || a.g.parent !== bausteine) continue;
-    for (const w of a.wege) { if (w.pos !== undefined && w.pos !== (e.pos ? 1 : 0)) continue;
+    for (const w of a.wege) { if (!fliesst(L, w.el)) continue; if (w.pos !== undefined && w.pos !== (e.pos ? 1 : 0)) continue;
       if (!w.len) { w.len = [0]; for (let i = 1; i < w.pts.length; i++) w.len.push(w.len[i - 1] + w.pts[i].distanceTo(w.pts[i - 1])); }
       const LL = w.len[w.len.length - 1], I = w.el._I || 0, sg = Math.abs(I) < 1e-9 ? 1 : Math.sign(I); let ph = ((w.el._ph || 0) * G / 100) % SP; if (ph < 0) ph += SP;
       const lu = w.luecke ? (e.type === 'kondensator' ? 0.014 : /schalter|taster/.test(e.type) && e.type !== 'umschalter' && !e.closed ? 0.02 : e.type === 'material' && e.mat === 'luft' ? 0.02 : 0) : (/^schalter|taster/.test(e.type) && !e.closed || e.type === 'kondensator' || e.type === 'material' && e.mat === 'luft' ? 0.024 : 0);
@@ -3207,7 +3211,7 @@ const GEMEINSAM = [
   ['🔗 Verbinden', ['Bausteine auf <b>benachbarten Feldern</b> sind automatisch verbunden – wie auf der echten Steckplatte. Die Anschlüsse liegen an den Enden der grünen Linien.', 'Die <b>Leitungsbausteine</b> (gerade, Winkel, T, Kreuz) schließen den Stromkreis.', '<b>Extra-Bausteine</b> (Dioden, Transistoren, Glimmlampe, Motor …) gibt es in den beiden Laboren im Baukasten weiter unten, am Handy weiter rechts, in VR auf den Regalseiten „Extra“.', 'Das <b>Kabel</b> überbrückt beliebige Strecken: Jeder Stecker lässt sich einzeln ziehen.', 'Zu wenig Platz? In den Einstellungen unter <b>Platine</b> Breite und Tiefe vergrößern.']],
   ['🎛️ Einstellen und schalten', ['Ein <b>Schalter</b> wird durch Auswählen umgelegt. Bei jedem ausgewählten Baustein erscheinen seine Werte in den Einstellungen.']],
   ['📏 Messen', ['<b>Amperemeter</b> in Reihe, <b>Voltmeter</b> parallel, <b>Ohmmeter</b> nur ohne Spannungsquelle.', 'Zusätzlich gibt es ein Voltmeter mit zwei <b>Messspitzen</b>, die man an die Verbindungsstellen zieht, und ein berührungsloses <b>Amperemeter</b>, das man über einen Baustein hält.', '<b>Zeitdiagramme:</b> Der Knopf <b>📈 Zeitdiagramme</b> blendet sie ein und aus. Baustein auswählen und <b>U(t)</b>, <b>I(t)</b> oder <b>P(t)</b> wählen (bis zu vier gleichzeitig). Der Knopf „10 s“ im Diagramm ändert den Zeitbereich, ✕ schließt es.', 'In den Laboren gibt es eine <b>Stoppuhr</b>.', 'Beschriftungen und Anzeigen drehen sich automatisch zu dir.']],
-  ['👁️ Darstellung', ['<b>Realistisch</b> (flacher Klotz mit echtem Bauteil) oder <b>Schaltzeichen</b> (Klotz mit aufgedrucktem Symbol).', 'Stromfluss als <b>Elektronen</b>, in <b>technischer Stromrichtung</b> oder ausgeblendet.']],
+  ['👁️ Darstellung', ['<b>Realistisch</b> (flacher Klotz mit echtem Bauteil) oder <b>Schaltzeichen</b> (Klotz mit aufgedrucktem Symbol).', 'Stromfluss als <b>Elektronen</b>, in <b>technischer Stromrichtung</b> oder ausgeblendet.', 'Die <b>blauen Punkte</b> sind die Elektronen. Sie erscheinen nur dort, wo wirklich Strom fließt, also nicht bei offenem Schalter, auf einzelnen Bausteinen oder in Zweigen, die ins Leere führen. Mehr Strom: schneller. Unter 0,2 A wandern sie zur besseren Sichtbarkeit schneller, als es dem Verhältnis entspricht.']],
   ['⏯️ Zeit und Speichern', ['<b>⏸ Pause</b>, <b>⏭ Schritt</b>, <b>langsam</b> (Zeitlupe). <b>⏮ Start</b> setzt die Zeit auf 0.', '<b>Speichern / Laden</b> legt Schaltungen in diesem Browser oder als Datei ab.']],
   ['🧪 Kondensator und Elektronen im Draht', ['Diese Reiter werden direkt in der Zeichnung bedient (Regler, Pfeile und Schalter ziehen oder antippen).']]];
 function hilfeDialog(art) {
