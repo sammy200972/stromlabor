@@ -64,7 +64,7 @@ Die Datei braucht Internet (Three.js wird von jsdelivr geladen); VR funktioniert
 - **VR:** Grip = Baustein nehmen und einstecken, Trigger = auswählen, schalten, Platine bewegen, beide Trigger = Größe ändern, linker Stick = gehen, rechter Stick = drehen.
 - **Umschalter Flach / VR:** in der flachen Darstellung links oben, in VR auf der Tafel über den Reitern. Dort sind auch Zeitdiagramme, Steuerung, Beispiele, Speichern und Laden.
 - **Steckplätze (VR):** Knopf mit dem Platinen-Symbol über dem Baukasten einschalten, dann mit beiden Triggern an der Platine ziehen. Ausgeschaltet ändern beide Trigger wie bisher die Größe.
-- **Fenster verschieben (VR):** Rahmen oder freie Stelle einer Tafel bzw. das Regal mit dem Trigger ziehen; das Fenster dreht sich mit dem Controller mit. Stick vor/zurück ändert die Entfernung, links/rechts dreht. „Fenster zurücksetzen“ stellt alles zurück.
+- **Fenster verschieben (VR):** Rahmen oder freie Stelle einer Tafel bzw. das Regal mit dem Trigger ziehen; das Fenster dreht sich mit dem Controller mit. Stick vor/zurück ändert die Entfernung, links/rechts dreht. Mit beiden Triggern lässt es sich vergrößern, verkleinern und drehen. „Fenster zurücksetzen“ stellt alles zurück.
 - **Computer und Handy:** wie im 2D-Labor, dazu Drehen und Zoomen der Ansicht. Alles steht im Programm unter „❓ Steuerung“.
 - **Messgeräte:** ein Digitalmultimeter, bei dem Drehschalter und Kabel zur Messung passen (A, V, Ω).
 - **📈 Zeitdiagramme:** Knopf zum Ein- und Ausblenden; U(t), I(t) und P(t) für jeden Baustein (bis zu vier).
