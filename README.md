@@ -54,6 +54,20 @@ Funktioniert mit Maus und Touch (Tablet, interaktive Tafel).
 - **📚 Beispiele:** Reihenschaltung, Parallelschaltung, Treppenhausschaltung, Leitfähigkeitsprüfer,
   RC-Entladung, RLC-Schwingkreis, Resonanz im Reihenschwingkreis.
 
+## 3D-Version für Computer, Handy und Meta Quest: `vr.html`
+
+`vr.html` ist das Stromlabor als 3D- und WebXR-Version mit gelben Steckbausteinen auf einer grünen Steckplatte
+(nach dem Vorbild der NTL-Schülerversuchsbausteine). Reiter, Bedienung und Physik entsprechen `index.html`.
+Die Datei braucht Internet (Three.js wird von jsdelivr geladen); VR funktioniert nur über eine https-Adresse.
+
+- **Darstellung:** „Realistisch“ (flacher Klotz mit fotorealistischem Bauteil) oder „Schaltzeichen“ (Klotz mit Aufdruck). Beschriftungen und Messgeräte drehen sich zum Betrachter.
+- **VR:** Grip = Baustein nehmen und einstecken, Trigger = auswählen, schalten, Platine bewegen, beide Trigger = Größe ändern, linker Stick = gehen, rechter Stick = drehen.
+- **Computer und Handy:** wie im 2D-Labor, dazu Drehen und Zoomen der Ansicht. Alles steht im Programm unter „❓ Steuerung“.
+- **Messgeräte:** ein Digitalmultimeter, bei dem Drehschalter und Kabel zur Messung passen (A, V, Ω).
+- **📈 Zeitdiagramme:** Knopf zum Ein- und Ausblenden; U(t), I(t) und P(t) für jeden Baustein (bis zu vier).
+- **Extra-Bausteine** (in beiden Laboren): Si-, Ge- und Z-Diode, LED, Brückengleichrichter, Transistor NPN (Basis links/rechts) und PNP, Drehwiderstand, Potentiometer, NTC, PTC, LDR, VDR, Taster, Glimmlampe, Heizwendel, Motor, Summer, Solarzelle, Transformator, Anschluss, unterbrochene Leitung.
+- **Physik der Extra-Bausteine:** Shockley-Kennlinien mit Bahnwiderstand, Transistor nach Ebers-Moll, gelöst mit dem Newton-Verfahren in jedem Zeitschritt; Motor mit Gegenspannung und Trägheit, Transformator mit gekoppelten Spulen, Glimmlampe mit Zünd- und Brennspannung. Die Kennwerte sind typische Werte, keine Messwerte einzelner NTL-Bausteine.
+- `vr.html?beispiel=7` öffnet direkt ein Beispiel (0 bis 12).
 ## Materialliste erweitern
 
 In `index.html` steht ganz oben im Block `<script id="materialien">` die Tabelle `MATERIALIEN`.
