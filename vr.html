@@ -187,6 +187,7 @@ dialog .db{padding:14px 16px;max-height:70vh;overflow-y:auto}
 .kacheln .tile canvas{width:auto!important;height:auto!important;max-width:100%;aspect-ratio:4/3}
 .kacheln .tile span{font-size:12px;overflow-wrap:anywhere}
 main{--pw:190px}
+#modusSeg button{white-space:nowrap}
 #oben{position:absolute;left:10px;top:10px;z-index:4;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 20px)}
 #ansichtSeg{background:#fff;box-shadow:0 2px 8px #0003}
 #oben .vr{background:#1c5fa8;color:#fff;font-weight:700;border:0;padding:8px 18px;box-shadow:0 2px 8px #0004}
@@ -225,9 +226,9 @@ main{--pw:190px}
   <main id="main">
     <aside id="palette"></aside>
     <div id="stage">
-      <div id="oben"><div class="seg" id="ansichtSeg"><button data-v="real">Realistisch</button><button data-v="schema">Schaltzeichen</button></div>
+      <div id="oben"><div class="seg" id="modusSeg" style="display:none" title="Umschalten zwischen flacher Darstellung und VR"><button class="on" aria-pressed="true">🖥️ Flach</button><button id="vrBtn" aria-pressed="false">🥽 VR</button></div><div class="seg" id="ansichtSeg"><button data-v="real">Realistisch</button><button data-v="schema">Schaltzeichen</button></div>
         <button id="diaBtn" title="Zeitdiagramme ein- und ausblenden">📈<span class="t"> Zeitdiagramme</span></button>
-        <button id="vrBtn" class="vr" style="display:none">🥽 In VR starten</button><button id="arBtn" class="vr" style="display:none">Eigenes Zimmer</button></div>
+        <button id="arBtn" class="vr" style="display:none">Eigenes Zimmer</button></div>
       <div id="hint">Ziehe Bausteine aus dem <b>Baukasten</b> auf die Platine<br>oder lade ein 📚 Beispiel.</div>
       <div id="trash">🗑️</div>
       <button id="delBtn" title="Baustein löschen">🗑️</button>
@@ -2634,6 +2635,18 @@ const raum = new THREE.Group(); scene.add(raum);
   for (const z of [-3.4, -0.6, 2.2]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.5), himmel); f.position.set(-5.97, 1.85, z); f.rotation.y = Math.PI / 2; raum.add(f); for (const [a, b, c2, d] of [[0, 0.78, 2.02, 0.07], [0, -0.78, 2.02, 0.07], [0.98, 0, 0.07, 1.6], [-0.98, 0, 0.07, 1.6], [0, 0, 0.05, 1.5]]) { const r = new THREE.Mesh(new THREE.BoxGeometry(c2, d, 0.05), M.weiss); r.position.set(-5.95, 1.85 + b, z + a); r.rotation.y = Math.PI / 2; raum.add(r); } }
 }
 
+// ---------- Porträts an den Wänden (Dateien im Ordner „bilder“, Quellen in der README) ----------
+const PHYSIKER = [      // je vier Bilder: vordere, rechte, hintere Wand
+  ['volta', 'Alessandro Volta', '1745–1827', 'erste Batterie'], ['ampere', 'André-Marie Ampère', '1775–1836', 'Strom und Magnetismus'], ['ohm', 'Georg Simon Ohm', '1789–1854', 'Ohmsches Gesetz'], ['faraday', 'Michael Faraday', '1791–1867', 'Induktion'],
+  ['maxwell', 'James Clerk Maxwell', '1831–1879', 'Theorie des Elektromagnetismus'], ['hertz', 'Heinrich Hertz', '1857–1894', 'elektromagnetische Wellen'], ['tesla', 'Nikola Tesla', '1856–1943', 'Wechselstromtechnik'], ['curie', 'Marie Curie', '1867–1934', 'Radioaktivität'],
+  ['meitner', 'Lise Meitner', '1878–1968', 'Deutung der Kernspaltung'], ['einstein', 'Albert Einstein', '1879–1955', 'Relativitätstheorie, Photoeffekt'], ['newton', 'Isaac Newton', '1643–1727', 'Mechanik und Gravitation'], ['galilei', 'Galileo Galilei', '1564–1642', 'Fallgesetze, Fernrohr']];
+PHYSIKER.forEach(([datei, name, jahre, wofuer], i) => new THREE.TextureLoader().load('bilder/' + datei + '.jpg', t => {
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const g = new THREE.Group(), q = [-4.6, -2.9, 2.9, 4.6][i % 4], w = Math.floor(i / 4);
+  const rahmen = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.12, 0.04), std({ color: '#4a3020', roughness: 0.45 })), bild = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1), new THREE.MeshBasicMaterial({ map: t, color: '#e6e6e6' })); bild.position.z = 0.021;
+  const tafel = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.23), new THREE.MeshBasicMaterial({ color: '#e6e6e6', map: canvasTex(736, 184, (c, b, h) => { c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, b, h); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#1d2733'; c.font = '700 54px "Segoe UI",system-ui,sans-serif'; c.fillText(name, b / 2, 42, b - 24); c.font = '500 40px "Segoe UI",system-ui,sans-serif'; c.fillStyle = '#475569'; c.fillText(jahre, b / 2, 96); c.fillText(wofuer, b / 2, 146, b - 24); }) })); tafel.position.set(0, -0.72, 0.005);
+  g.add(rahmen, bild, tafel); g.scale.setScalar(1.4); g.position.set(...[[q, 2.05, -5.96], [5.96, 2.05, q], [-q, 2.05, 5.96]][w]); g.rotation.y = [0, -Math.PI / 2, Math.PI][w]; raum.add(g);
+}, undefined, () => {}));      // fehlt eine Datei, bleibt der Platz an der Wand leer
+
 // ---------- Tisch und Steckplatte ----------
 const platz = new THREE.Group(); platz.position.set(0, 0.82, -0.72); scene.add(platz);       // Tisch + Platine, verschiebbar
 const tisch = new THREE.Group(), brett = new THREE.Group(), bausteine = new THREE.Group(); platz.add(tisch, brett); brett.add(bausteine);
@@ -2813,7 +2826,7 @@ class Tafel {
   constructor(w, h, breite, zeichne, live, q = 1) {
     this.q = q;
     this.w = w; this.h = h; this.fn = zeichne; this.live = live; this.c = document.createElement('canvas'); this.c.width = w * q; this.c.height = h * q; this.k = this.c.getContext('2d'); this.t = new THREE.CanvasTexture(this.c); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8; this.t.generateMipmaps = true;
-    this.b = breite; this.hh = breite * h / w; this.g = new THREE.Group(); this.m = new THREE.Mesh(new THREE.PlaneGeometry(this.b, this.hh), new THREE.MeshBasicMaterial({ map: this.t, toneMapped: false })); const r = new THREE.Mesh(new RoundedBoxGeometry(this.b + 0.03, this.hh + 0.03, 0.02, 3, 0.008), std({ color: '#30363d', roughness: 0.35, metalness: 0.6 })); r.position.z = -0.0115; this.g.add(this.m, r); scene.add(this.g); this.hits = []; this.hov = null; this.neu = true; this.last = 0; ui.tafeln.push(this);
+    this.b = breite; this.hh = breite * h / w; this.g = new THREE.Group(); this.m = new THREE.Mesh(new THREE.PlaneGeometry(this.b, this.hh), new THREE.MeshBasicMaterial({ map: this.t, toneMapped: false })); const r = new THREE.Mesh(new RoundedBoxGeometry(this.b + 0.03, this.hh + 0.03, 0.02, 3, 0.008), std({ color: '#30363d', roughness: 0.35, metalness: 0.6 })); r.position.z = -0.0115; this.rahmen = r.material; this.g.add(this.m, r); scene.add(this.g); this.hits = []; this.hov = null; this.neu = true; this.last = 0; ui.tafeln.push(this);
   }
   male(t) { if (!(imVR() ? this.g.visible : this === diagT && diaAn()) || !(this.neu || (this.live && t - this.last > this.live))) return; this.neu = false; this.last = t; this.hits = []; const k = this.k; k.setTransform(this.q, 0, 0, this.q, 0, 0); k.fillStyle = '#f3f6fa'; k.fillRect(0, 0, this.w, this.h); this.fn(this, k); this.t.needsUpdate = true; }
   text(s, x, y, gr = 26, o = {}) { const k = this.k; k.font = `${o.fett ? 700 : 500} ${gr}px "Segoe UI",system-ui,sans-serif`; k.fillStyle = o.f || '#1d2733'; k.textAlign = o.a || 'left'; k.textBaseline = 'middle'; k.fillText(s, x, y, o.max); }
@@ -2825,21 +2838,29 @@ class Tafel {
 const kachelwahl = (T, x, y, b, h, opts, cur, fn) => opts.forEach(([v, l], i) => T.knopf(l, x + i * b, y, b - 8, h, () => { fn(v); ui.dirty(); }, { an: v === cur, id: 'w' + v + x + y }));
 function sicht(v) { App.view = v; regalBauen(); baukasten(); aufbauen(); }
 
-const reiterT = new Tafel(1500, 96, 1.5, T => REITER.forEach(([id, n], i) => T.knopf(n, 10 + i * 297, 12, 289, 72, () => reiter(id), { an: S.screen === id, gr: 27 })));
+/** Menüseite öffnen, nochmals derselbe Knopf schließt sie; geht auch in den Reitern ohne Platine */
+function seiteAuf(s) { S.seite = S.seite === s ? 'haupt' : s; umgebung(); ui.dirty(); }
+const zurFlachen = () => { const s = renderer.xr.getSession(); if (s) s.end().catch(() => {}); };      // VR verlassen, die Schaltung bleibt erhalten
+const reiterT = new Tafel(1500, 180, 1.5, T => {      // oben: Umschalter und Menü wie in der flachen Darstellung, unten: Reiter
+  T.knopf('🥽 VR', 10, 12, 150, 72, () => {}, { an: true, id: 'mVR' }); T.knopf('🖥️ Flach', 164, 12, 190, 72, zurFlachen, { id: 'mFlach' });
+  T.knopf('📈 Zeitdiagramme', 394, 12, 262, 72, diaSchalten, { an: diaAn(), aus: !lab(), id: 'mDia', gr: 24 });
+  [['hilfe', '❓ Steuerung', 220], ['beispiele', '📚 Beispiele', 215], ['speichern', '💾 Speichern', 215], ['laden', '📂 Laden', 141]].reduce((x, [id, n, b]) => { T.knopf(n, x, 12, b - 8, 72, () => seiteAuf(id), { an: S.seite === id, aus: id === 'speichern' && !lab(), id: 'm' + id, gr: 24 }); return x + b; }, 696);
+  REITER.forEach(([id, n], i) => T.knopf(n, 10 + i * 297, 96, 289, 72, () => reiter(id), { an: S.screen === id, gr: 27 }));
+});
 const menueT = new Tafel(1500, 640, 1.5, (T, k) => {
-  const L = lab(); if (!L) return;
-  if (S.seite === 'beispiele') { T.text('Beispiele', 30, 44, 36, { fett: true }); T.knopf('Zurück', 1290, 16, 185, 58, () => { S.seite = 'haupt'; ui.dirty(); }); BEISPIELE.forEach((b, i) => { const x = 30 + (i % 3) * 484, y = 88 + Math.floor(i / 3) * 110; T.knopf('', x, y, 474, 102, () => beispiel(i), { id: 'b' + i }); T.text(b.name, x + 14, y + 22, 24, { fett: true, max: 446 }); T.absatz(b.info, x + 14, y + 47, 446, 16); }); return; }
-  if (S.seite === 'speichern') { const sp = speicher(); T.text('Speichern und Laden (in diesem Browser)', 30, 44, 34, { fett: true }); T.knopf('Zurück', 1290, 16, 185, 58, () => { S.seite = 'haupt'; ui.dirty(); });
+  const L = lab(); if (!L && S.seite === 'haupt') return;
+  if (S.seite === 'beispiele') { T.text('Beispiele', 30, 44, 36, { fett: true }); T.knopf('Zurück', 1290, 16, 185, 58, () => seiteAuf('haupt')); BEISPIELE.forEach((b, i) => { const x = 30 + (i % 3) * 484, y = 88 + Math.floor(i / 3) * 110; T.knopf('', x, y, 474, 102, () => beispiel(i), { id: 'b' + i }); T.text(b.name, x + 14, y + 22, 24, { fett: true, max: 446 }); T.absatz(b.info, x + 14, y + 47, 446, 16); }); return; }
+  if (S.seite === 'speichern' || S.seite === 'laden') { const sp = speicher(), sichern = S.seite === 'speichern'; T.text(sichern ? 'Schaltung speichern (in diesem Browser)' : 'Schaltung laden (aus diesem Browser)', 30, 44, 34, { fett: true }); T.knopf('Zurück', 1290, 16, 185, 58, () => seiteAuf('haupt'));
     for (let i = 1; i <= 6; i++) { const y = 96 + (i - 1) * 86, d = sp[i]; T.text('Platz ' + i, 40, y + 34, 28, { fett: true }); T.text(d ? `${d.n} Bausteine · ${(REITER.find(r => r[0] === d.screen) || ['', ''])[1]} · ${d.zeit}` : 'leer', 190, y + 34, 25, { f: '#475569' });
-      T.knopf('Speichern', 960, y, 240, 68, () => platzSpeichern(i)); T.knopf('Laden', 1215, y, 240, 68, () => platzLaden(i), { aus: !d }); } return; }
-  if (S.seite === 'hilfe') { T.text('Steuerung in der VR-Brille', 30, 40, 36, { fett: true }); T.knopf('Zurück', 1290, 12, 185, 58, () => { S.seite = 'haupt'; ui.dirty(); }); const roh = s => s.replace(/<[^>]+>/g, ''); let y = [92, 92], n = 0;
-    for (const [ti, ps] of HILFESEITE.vr[1].slice(1).concat(GEMEINSAM.slice(0, 1), GEMEINSAM.slice(2, 3))) { const s = n++ < 3 ? 0 : 1, xx = 30 + s * 735; T.text(ti, xx, y[s], 25, { fett: true, f: '#1c5fa8' }); y[s] += 33; for (const p of ps) y[s] = T.absatz('• ' + roh(p), xx, y[s], 700, 19) - 5; y[s] += 10; } return; }
+      T.knopf(sichern ? 'Speichern' : 'Laden', 1215, y, 240, 68, () => sichern ? platzSpeichern(i) : platzLaden(i), { aus: sichern ? !L : !d }); } return; }
+  if (S.seite === 'hilfe') { T.text('Steuerung in der VR-Brille', 30, 40, 36, { fett: true }); T.knopf('Zurück', 1290, 12, 185, 58, () => seiteAuf('haupt')); const roh = s => s.replace(/<[^>]+>/g, ''); let y = [92, 92], n = 0;
+    for (const [ti, ps] of HILFESEITE.vr[1].slice(1).concat(GEMEINSAM.slice(0, 1), GEMEINSAM.slice(2, 3))) { const s = n++ < 3 ? 0 : 1, xx = 30 + s * 735; T.text(ti, xx, y[s], 25, { fett: true, f: '#1c5fa8' }); y[s] += 33; for (const p of ps) y[s] = T.absatz('• ' + roh(p), xx, y[s], 700, 17) - 5; y[s] += 8; } return; }
   // Hauptseite
   T.text('Darstellung', 30, 34, 26, { fett: true }); kachelwahl(T, 30, 58, 232, 72, [['real', 'Realistisch'], ['schema', 'Schaltzeichen']], App.view, sicht);
   T.text('Bewegung im Draht', 30, 164, 26, { fett: true }); kachelwahl(T, 30, 188, 154.6, 64, [['elektronen', 'Elektronen'], ['technisch', 'technisch'], ['aus', 'aus']], S.strom, v => S.strom = v);
   T.text('Anzeigen und Messen', 30, 288, 26, { fett: true }); T.knopf('Werte', 30, 312, 109, 64, () => { S.werte = !S.werte; ui.dirty(); }, { an: S.werte, gr: 21 }); T.knopf('Volt', 147, 312, 109, 64, () => { L.volt = !L.volt; vm.spitze.forEach(s => s.an = null); greifListe(); ui.dirty(); }, { an: L.volt, gr: 22 }); T.knopf('Ampere', 264, 312, 109, 64, () => { L.zange = !L.zange; am.an = null; greifListe(); ui.dirty(); }, { an: L.zange, gr: 22 }); T.knopf('📈 Zeit', 381, 312, 109, 64, diaSchalten, { an: S.dia, gr: 21 });
   T.text('Ansicht', 30, 412, 26, { fett: true }); T.knopf('Am Tisch', 30, 436, 147, 64, () => blick('tisch')); T.knopf('Von oben', 185, 436, 147, 64, () => blick('oben')); T.knopf('Mini', 340, 436, 147, 64, () => blick('mini'));
-  T.knopf('❓ Steuerung', 263, 512, 224, 52, () => { S.seite = 'hilfe'; ui.dirty(); }, { gr: 22 }); T.knopf(S.glatt ? 'Drehen: stufenlos' : 'Drehen: 30°', 30, 512, 225, 52, () => { S.glatt = !S.glatt; ui.dirty(); }, { gr: 22 });
+  T.knopf('❓ Steuerung', 263, 512, 224, 52, () => seiteAuf('hilfe'), { gr: 22 }); T.knopf(S.glatt ? 'Drehen: stufenlos' : 'Drehen: 30°', 30, 512, 225, 52, () => { S.glatt = !S.glatt; ui.dirty(); }, { gr: 22 });
   const x = 525; T.text('Zeit', x, 34, 26, { fett: true }); T.text('t = ' + fmtNum(L.sim.t, 2) + ' s' + (L.on ? '' : ' (Stromkreis aus)'), x + 447, 34, 25, { a: 'right' });
   T.knopf('⏮ Start', x, 58, 145, 72, () => { zeitStart(L); ui.dirty(); }); T.knopf(App.paused ? '▶ Weiter' : '⏸ Pause', x + 151, 58, 145, 72, () => { App.paused = !App.paused; ui.dirty(); }, { an: App.paused }); T.knopf('Schritt', x + 302, 58, 145, 72, () => { App.paused = true; rechne(L, 0.05); ui.dirty(); });
   kachelwahl(T, x, 142, 227, 58, [[1, 'normal'], [0.1, 'langsam']], App.speed, v => App.speed = v);
@@ -2847,7 +2868,7 @@ const menueT = new Tafel(1500, 640, 1.5, (T, k) => {
   T.text('Breite', x, 291, 24); g('−', x + 230, 260, () => groesse(-1, 0)); g('+', x + 343, 260, () => groesse(1, 0)); T.text('Tiefe', x, 363, 24); g('−', x + 230, 332, () => groesse(0, -1)); g('+', x + 343, 332, () => groesse(0, 1));
   T.text('Maßstab ' + fmtNum(brett.userData.s * 100, 0) + ' %', x, 435, 24); g('−', x + 230, 404, () => massstab(brett.userData.s / 1.15)); g('+', x + 343, 404, () => massstab(brett.userData.s * 1.15));
   T.text('Tischhöhe', x, 507, 24); g('−', x + 230, 476, () => { platz.position.y = Math.max(0.3, platz.position.y - 0.05); beineHoehe(); schatten(); }); g('+', x + 343, 476, () => { platz.position.y = Math.min(1.5, platz.position.y + 0.05); beineHoehe(); schatten(); });
-  const z = 1015; T.text('Schaltung', z, 34, 26, { fett: true }); T.knopf('Beispiele', z, 58, 222, 72, () => { S.seite = 'beispiele'; ui.dirty(); }); T.knopf('Speichern / Laden', z + 232, 58, 222, 72, () => { S.seite = 'speichern'; ui.dirty(); }, { gr: 23 });
+  const z = 1015; T.text('Schaltung', z, 34, 26, { fett: true }); T.knopf('Beispiele', z, 58, 222, 72, () => seiteAuf('beispiele')); T.knopf('Fenster zurücksetzen', z + 232, 58, 222, 72, fensterZurueck, { aus: !fenster().some(o => o.userData.frei), gr: 20 });
   T.knopf('↩ Rückgängig', z, 142, 222, 58, () => verlauf(-1), { aus: L.hi <= 0, gr: 23 }); T.knopf('↪ Wiederholen', z + 232, 142, 222, 58, () => verlauf(1), { aus: L.hi >= L.hist.length - 1, gr: 23 }); T.knopf('Platine leeren', z, 212, 222, 58, () => leeren(), { f: '#a51111', gr: 23 }); T.knopf('Tisch zurückholen', z + 232, 212, 222, 58, () => { platz.position.set(0, 0.82, -0.72); platz.rotation.y = 0; massstab(1); blick('tisch'); }, { gr: 21 });
   if (SCREENS[S.screen].lab) { T.text('Stoppuhr', z, 312, 26, { fett: true }); T.text(fmtNum(L.uhr.t, 2) + ' s', z + 454, 312, 32, { a: 'right', fett: true }); T.knopf(L.uhr.an ? 'Stopp' : 'Start', z, 336, 222, 58, () => { L.uhr.an = !L.uhr.an; ui.dirty(); }, { an: L.uhr.an, id: 'uhr' }); T.knopf('0', z + 232, 336, 222, 58, () => { L.uhr.t = 0; ui.dirty(); }, { id: 'uhr0' });
     const f = L.wireR <= 1.01e-4 ? 0 : L.wireR; T.regler('Leitungswiderstand', fmtNum(f, 2) + ' Ω je Feld', z, 424, 454, f, v => { L.wireR = Math.max(1e-4, Math.round(v * 50) / 50); }); }
@@ -2922,11 +2943,26 @@ function sonder(T, k) {
 }
 const klick2 = s => { const b = seiteEl.querySelector(s); if (b) b.click(); ui.dirty(); };
 
+/** Fenster (Tafeln und Regal) lassen sich in VR mit dem Trigger an einer freien Stelle oder am Rahmen frei verschieben */
+const fenster = () => [...ui.tafeln.filter(T => T !== regalT).map(T => T.g), regal];
+const fensterVon = T => T === regalT ? regal : T.g;
+function fensterZurueck() { fenster().forEach(o => o.userData.frei = false); umgebung(); ui.dirty(); }
+function regalTafel() { regalT.g.position.copy(regal.position); regalT.g.position.y += Math.ceil(((gruppen()[S.regal || 0] || [0, []])[1]).length / 4) * 0.138 + 0.16; regalT.g.rotation.set(0, regal.rotation.y, 0); }
+function fensterStart(h, o, taste) {      // Griffpunkt merken: er bleibt beim Verschieben am Strahl
+  const d = Math.max(0.05, h.dist); h.ui = null; h.halt = { art: 'fenster', taste, o, d, griff: o.worldToLocal(h.ray.at(d, V3(0, 0, 0))) }; o.userData.frei = true; puls(h, 0.5, 35); ton(520); ui.dirty(); return true;
+}
+function fensterZug(h, dt) {      // folgt dem Strahl und dreht sich zum Betrachter; Stick vor/zurück: weiter weg oder näher
+  const H = h.halt, o = H.o, p = h.ray.at(H.d, V3(0, 0, 0)), k = kopf().sub(p), neig = o === regal ? 0 : -Math.atan2(k.y, Math.hypot(k.x, k.z));
+  o.quaternion.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(neig, Math.atan2(k.x, k.z), 0, 'YXZ')), Math.min(1, dt * 10)); if (o === regal) o.rotation.set(0, Math.atan2(2 * o.quaternion.w * o.quaternion.y, 1 - 2 * o.quaternion.y ** 2), 0);
+  o.position.copy(p).sub(H.griff.clone().applyQuaternion(o.quaternion)); if (o === regal) { regalTafel(); schatten(); }
+}
+
 function umgebung() {        // Tafeln und Regal passend zur Größe der Platine aufstellen
-  const L = lab(), h = brettHalb(), z0 = -0.72, hinten = z0 - Math.max(h.d, 0.375) - 0.3, br = Math.max(0.65, h.w);
-  reiterT.g.position.set(0, L ? 2.02 : 2.38, hinten); menueT.g.visible = !!L; menueT.g.position.set(0, 1.62, hinten + 0.02); gross.g.visible = !L; gross.g.position.set(0, 1.62, -1.65); if (!L) reiterT.g.position.z = -1.65;
-  eigenT.g.position.set(L ? br + 0.32 : 1.38, 1.3, L ? z0 + 0.05 : -1.25); eigenT.g.rotation.set(0, -0.95, 0); regal.position.set(-br - 0.33, 0.93, z0 + 0.1); regal.rotation.y = 0.95; regalT.g.visible = !!L && gruppen().length > 1; regalT.g.position.copy(regal.position).setY(0.93 + Math.ceil(((gruppen()[S.regal || 0] || [0, []])[1]).length / 4) * 0.138 + 0.16); regalT.g.rotation.y = 0.95;
-  diagT.g.visible = diaAn(); diagT.g.position.set(Math.max(1.24, br + 0.45), 1.75, hinten + 0.12); diagT.g.rotation.y = -0.5; if (diaAn()) eigenT.g.position.z += 0.18;
+  const L = lab(), h = brettHalb(), z0 = -0.72, hinten = z0 - Math.max(h.d, 0.375) - 0.3, br = Math.max(0.65, h.w), seite = S.seite !== 'haupt', dia = diaAn();
+  const stell = (o, x, y, z, dreh = 0) => { if (!o.userData.frei) { o.position.set(x, y, z); o.rotation.set(0, dreh, 0); } };      // selbst verschobene Fenster bleiben, wo sie sind
+  stell(reiterT.g, 0, L ? 2.062 : 2.422, L ? hinten : -1.65); stell(menueT.g, 0, 1.62, L ? hinten + 0.02 : -1.65); stell(gross.g, 0, 1.62, -1.65); menueT.g.visible = !!L || seite; gross.g.visible = !L && !seite;
+  stell(eigenT.g, L ? br + 0.32 : 1.38, 1.3, L ? z0 + (dia ? 0.23 : 0.05) : -1.25, -0.95); stell(diagT.g, Math.max(1.24, br + 0.45), 1.75, hinten + 0.12, -0.5); diagT.g.visible = dia;
+  stell(regal, -br - 0.33, 0.93, z0 + 0.1, 0.95); regalT.g.visible = !!L && gruppen().length > 1; regalTafel();
   reiterT.g.visible = eigenT.g.visible = true; if (!imVR()) { for (const T of ui.tafeln) T.g.visible = false; regal.visible = false; }
   cv.style.visibility = L ? '' : 'hidden'; App.cv.style.display = L || imVR() ? 'none' : 'block';
 }
@@ -2935,12 +2971,14 @@ function massstab(s, still) { brett.userData.s = Math.max(0.35, Math.min(8, s));
 
 // ---------- Blick (Ich-Perspektive), frei beweglich ----------
 const kopf = () => { const p = V3(0, 0, 0); kamera.getWorldPosition(p); return p; };
-function stelleKopf(p, yaw, s = 1) { rig.scale.setScalar(s); rig.rotation.y = 0; rig.updateMatrixWorld(true); const q = new THREE.Euler().setFromQuaternion(kamera.quaternion, 'YXZ'); rig.rotation.y = yaw - (renderer.xr.isPresenting ? q.y : 0); if (!renderer.xr.isPresenting) { kamera.position.set(0, 1.58, 0); kamera.rotation.set(0, 0, 0, 'YXZ'); } rig.position.set(0, 0, 0); rig.updateMatrixWorld(true); const k = kopf(); rig.position.copy(p).sub(k); }
+/** Körperrichtung in VR: ein Seitenblick (z. B. auf den Knopf im Menü) zählt nicht, erst eine echte Drehung des Körpers */
+const koerperDrehung = y => Math.abs(y) < 0.9 ? 0 : y;
+function stelleKopf(p, yaw, s = 1) { rig.scale.setScalar(s); rig.rotation.y = 0; rig.updateMatrixWorld(true); const q = new THREE.Euler().setFromQuaternion(kamera.quaternion, 'YXZ'); rig.rotation.y = yaw - (renderer.xr.isPresenting ? koerperDrehung(q.y) : 0); if (!renderer.xr.isPresenting) { kamera.position.set(0, 1.58, 0); kamera.rotation.set(0, 0, 0, 'YXZ'); } rig.position.set(0, 0, 0); rig.updateMatrixWorld(true); const k = kopf(); rig.position.copy(p).sub(k); }
 function blick(art) {
   if (!imVR()) { orbitBlick(art); return; }
   const c = platz.position, L = lab(), s = brett.userData.s, r = platz.rotation.y, d = brettHalb().d;
   if (art === 'mini' && L) { const p = V3(0, 0.17, L.nz * G / 2 + 0.05); brett.localToWorld(p); stelleKopf(p, r, 0.11 * s); if (!renderer.xr.isPresenting) kamera.rotation.x = -0.18; return; }
-  if (art === 'oben') { stelleKopf(V3(c.x, c.y + 0.62 + 0.3 * s, c.z + 0.3 + d * 0.4).applyAxisAngle(hoch, 0), r); if (!renderer.xr.isPresenting) kamera.rotation.x = -1.05; return; }
+  if (art === 'oben') { const a = 0.3 + d * 0.4; stelleKopf(V3(c.x + Math.sin(r) * a, c.y + 0.62 + 0.3 * s, c.z + Math.cos(r) * a), r); if (!renderer.xr.isPresenting) kamera.rotation.x = -1.05; return; }
   if (renderer.xr.isPresenting) { rig.scale.setScalar(1); rig.position.set(0, 0, 0); rig.rotation.y = 0; rig.updateMatrixWorld(true); const k = kopf(); stelleKopf(V3(c.x + Math.sin(r) * (d + 0.3), k.y, c.z + Math.cos(r) * (d + 0.3)), r); rig.position.y = 0; }
   else { stelleKopf(V3(c.x + Math.sin(r) * (d + 0.62), 1.62, c.z + Math.cos(r) * (d + 0.62)), r); kamera.rotation.x = -0.36; }
 }
@@ -2954,12 +2992,13 @@ function greifListe() {
   griffe.length = 0; const L = lab(); if (!L) return; const K = G * 0.48, H = klotzH() + (App.view === 'real' ? 0.03 : 0);
   for (const e of L.els) { const a = ansicht.get(e); if (!a) continue; if (e.type === 'kabel') a.st.forEach((o, n) => griffe.push({ o, box: new THREE.Box3(V3(-0.012, 0, -0.012), V3(0.012, 0.045, 0.012)), art: 'stecker', e, n })); else griffe.push({ o: a.g, box: new THREE.Box3(V3(-K, 0, -K), V3(K, H, K)), art: 'baustein', e }); }
   if (imVR()) for (const p of regalPlaetze) griffe.push({ o: p.halt, box: new THREE.Box3(V3(-0.06, -0.03, -0.055), V3(0.06, 0.075, 0.06)), art: 'regal', p });
+  if (imVR() && regalPlaetze.length) { const N = Math.ceil(regalPlaetze.length / 4) * 0.138; griffe.push({ o: regal, box: new THREE.Box3(V3(-0.304, -0.03, -0.065), V3(0.304, N + 0.075, -0.035)), art: 'regalwand' }); }
   if (L.volt) vm.spitze.forEach(s => griffe.push({ o: s.g, box: new THREE.Box3(V3(-0.014, 0, -0.014), V3(0.014, 0.1, 0.014)), art: 'spitze', s })); if (L.zange) griffe.push({ o: am.g, box: new THREE.Box3(V3(-0.045, -0.012, -0.045), V3(0.045, 0.02, 0.15)), art: 'zange' });
 }
 const haende = [], istGehalten = e => haende.some(h => h.halt && h.halt.e === e), loslassenAlle = () => haende.forEach(h => { if (h.halt) greifEnde(h, true); h.ui = null; h.zug = null; });
 const mi = new THREE.Matrix4(), lr = new THREE.Ray(), tp = V3(0, 0, 0);
 function strahlBox(ray, g) { mi.copy(g.o.matrixWorld).invert(); lr.copy(ray).applyMatrix4(mi); const sk = 1; const p = lr.intersectBox(g.box, tp); return p ? p.clone().applyMatrix4(g.o.matrixWorld).distanceTo(ray.origin) * sk : null; }
-function strahlTafel(ray, T) { if (!T.g.visible) return null; mi.copy(T.m.matrixWorld).invert(); lr.copy(ray).applyMatrix4(mi); if (lr.origin.z <= 0 || lr.direction.z >= 0) return null; const t = -lr.origin.z / lr.direction.z, x = lr.origin.x + t * lr.direction.x, y = lr.origin.y + t * lr.direction.y; if (Math.abs(x) > T.b / 2 || Math.abs(y) > T.hh / 2) return null; const w = V3(x, y, 0).applyMatrix4(T.m.matrixWorld); return { d: w.distanceTo(ray.origin), px: (x / T.b + 0.5) * T.w, py: (0.5 - y / T.hh) * T.h }; }
+function strahlTafel(ray, T) { if (!T.g.visible) return null; mi.copy(T.m.matrixWorld).invert(); lr.copy(ray).applyMatrix4(mi); if (lr.origin.z <= 0 || lr.direction.z >= 0) return null; const t = -lr.origin.z / lr.direction.z, x = lr.origin.x + t * lr.direction.x, y = lr.origin.y + t * lr.direction.y; const rand = imVR() ? 0.025 : 0; if (Math.abs(x) > T.b / 2 + rand || Math.abs(y) > T.hh / 2 + rand) return null; const w = V3(x, y, 0).applyMatrix4(T.m.matrixWorld); return { d: w.distanceTo(ray.origin), px: (x / T.b + 0.5) * T.w, py: (0.5 - y / T.hh) * T.h }; }
 function strahlPlatte(ray, y = 0) { mi.copy(brett.matrixWorld).invert(); lr.copy(ray).applyMatrix4(mi); if (Math.abs(lr.direction.y) < 1e-5) return null; const t = (y - lr.origin.y) / lr.direction.y; return t > 0 ? V3(lr.origin.x + t * lr.direction.x, y, lr.origin.z + t * lr.direction.z) : null; }
 const aufPlatte = (p, r = 0) => { const L = lab(); return p && L && Math.abs(p.x) <= L.nx * G / 2 + r && Math.abs(p.z) <= L.nz * G / 2 + r; };
 
@@ -2974,7 +3013,7 @@ function suche(h) {            // Was liegt unter dem Zeiger?
 const handYaw = h => { const v = V3(1, 0, 0).applyQuaternion(h.quat); return Math.atan2(-v.z, v.x); };
 
 function greifStart(h) {
-  const z = h.ziel, L = lab(); if (!z || !L) return false; let e = z.e; tasteLos(h); puls(h, 0.5, 35); ton(520);
+  const z = h.ziel, L = lab(); if (h.halt) return false; if (h.vr && !z && h.tafel) { if (h.ui) freigeben(h); return fensterStart(h, fensterVon(h.tafel.T), 1); } if (!z || !L || z.art === 'regalwand') return false; let e = z.e; tasteLos(h); puls(h, 0.5, 35); ton(520);
   if (z.art === 'spitze') { h.halt = { art: 'spitze', s: z.s }; z.s.hand = h; z.s.an = null; return true; }
   if (z.art === 'zange') { h.halt = { art: 'zange' }; am.hand = h; am.an = null; return true; }
   if (z.art === 'stecker') { h.halt = { art: 'stecker', e, n: z.n, alt: [e.a, e.b] }; return true; }
@@ -2988,7 +3027,7 @@ function halteOrt(h) {          // Position des gehaltenen Dings im Brett-System
   return { ort: h.vr ? loc : (st || loc).clone().setY(0.03), ziel: nah ? loc : st || loc };
 }
 function greifZug(h, dt) {
-  const L = lab(), H = h.halt; if (!L) return; const { ort, ziel } = halteOrt(h), e = H.e; const g = geist[h.nr]; g.visible = false;
+  const L = lab(), H = h.halt; if (H.art === 'fenster') { fensterZug(h, dt); return; } if (!L) return; const { ort, ziel } = halteOrt(h), e = H.e; const g = geist[h.nr]; g.visible = false;
   const auf = aufPlatte(ziel, 0.02);
   if (H.art === 'baustein') {
     const dreh = h.vr ? Math.round((handYaw(h) - platz.rotation.y - H.yaw0) / (Math.PI / 2)) : 0; e.rot = (((H.rot0 - dreh + H.extra) % 4) + 4) % 4; const a = ansicht.get(e); a.wege = null; a.g.position.lerp(ort, h.vr ? 1 : 0.6); const w = -e.rot * Math.PI / 2; let d = w - a.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); a.g.rotation.y += d * Math.min(1, dt * 18); a.schild.visible = false;
@@ -3001,7 +3040,7 @@ function greifZug(h, dt) {
   schatten();
 }
 function greifEnde(h, abbruch) {
-  const L = lab(), H = h.halt, e = H.e; h.halt = null; geist[h.nr].visible = false; if (!L) return;
+  const L = lab(), H = h.halt, e = H.e; h.halt = null; if (H.art === 'fenster') { puls(h, 0.3, 20); return; } geist[h.nr].visible = false; if (!L) return;
   if (H.art === 'spitze') { H.s.hand = null; return; } if (H.art === 'zange') { am.hand = null; return; }
   if (H.art === 'baustein') {
     if (!abbruch && H.feld && H.feld !== 'voll') { e.i = H.feld.i; e.j = H.feld.j; if (H.neu) L.els.push(e); S.sel = e; ton(880, 0.05); puls(h, 0.8, 50); }
@@ -3018,8 +3057,8 @@ let bilder = 0;      // gezeichnete Bilder: Auch ein kurzer Druck soll mindesten
 function tasten(h, e) { h.taste = e; e.closed = true; h.tasteT = performance.now(); h.tasteB = bilder; lab().sim.beSteps = 2; ton(900, 0.03); }
 function tasteLos(h) { const e = h.taste; if (!e) return; h.taste = null; const L = lab(); const b = h.tasteB, los = () => { if (bilder - b < 4) { setTimeout(los, 20); return; } if (haende.some(x => x.taste === e)) return; e.closed = false; if (L) L.sim.beSteps = 2; }; setTimeout(los, Math.max(0, 180 - performance.now() + h.tasteT)); }
 function druecken(h) {          // Trigger / Mausklick
-  if (h.halt) return; if (h.tafel) { const { T, px, py } = h.tafel; if (T === gross) { h.ui = { T, gross: true }; const SP = spezial(); if (SP) SP.down({ x: px, y: py }); return; } const t = T.treffer(px, py); if (t) { puls(h, 0.3, 15); ton(700, 0.02); if (t.zieh) { h.ui = { T, t }; t.zieh(px); } else t.fn(); ui.dirty(); } return; }
-  const z = h.ziel; if (z && z.e) { S.sel = z.e; matSeite = z.e.type === 'material' ? Math.floor(MATERIALIEN.findIndex(m => m.id === z.e.mat) / 10) : 0; if (z.e.type === 'schalter' || z.e.type === 'umschalter') schalte(z.e); if (z.e.type === 'taster') tasten(h, z.e); puls(h, 0.3, 15); ui.dirty(); return; }
+  if (h.halt) return; if (h.tafel) { const { T, px, py } = h.tafel, rand = px < 0 || py < 0 || px > T.w || py > T.h; if (h.vr && (rand || T !== gross && !T.treffer(px, py))) { fensterStart(h, fensterVon(T), 0); return; } if (T === gross) { h.ui = { T, gross: true }; const SP = spezial(); if (SP) SP.down({ x: px, y: py }); return; } const t = T.treffer(px, py); if (t) { puls(h, 0.3, 15); ton(700, 0.02); if (t.zieh) { h.ui = { T, t }; t.zieh(px); } else t.fn(); ui.dirty(); } return; }
+  const z = h.ziel; if (h.vr && z && (z.art === 'regal' || z.art === 'regalwand')) { fensterStart(h, regal, 0); return; } if (z && z.e) { S.sel = z.e; matSeite = z.e.type === 'material' ? Math.floor(MATERIALIEN.findIndex(m => m.id === z.e.mat) / 10) : 0; if (z.e.type === 'schalter' || z.e.type === 'umschalter') schalte(z.e); if (z.e.type === 'taster') tasten(h, z.e); puls(h, 0.3, 15); ui.dirty(); return; }
   if (h.platte && h.vr) { h.zug = { d: h.dist, versatz: platz.position.clone().sub(h.ray.at(h.dist, V3(0, 0, 0))), yaw: handYaw(h), rot: platz.rotation.y, mitte: platz.position.clone(), start: h.ray.at(h.dist, V3(0, 0, 0)) }; const a = haende.find(x => x !== h && x.zug); if (a) zweiStart(a, h); }
 }
 let zwei = null;
@@ -3029,7 +3068,7 @@ function ziehen(h) {
   else if (h.zug && !zwei) { const z = h.zug, p = h.ray.at(z.d, V3(0, 0, 0)), dw = handYaw(h) - z.yaw, w = Math.atan2(Math.sin(dw), Math.cos(dw)); const rel = z.mitte.clone().sub(z.start).applyAxisAngle(hoch, w); platz.position.copy(p).add(rel); platz.position.y = Math.max(0.3, Math.min(1.6, platz.position.y)); platz.rotation.y = z.rot + w; beineHoehe(); schatten(); }
 }
 function zweiZug() { const z = zwei, v = z.b.pos.clone().sub(z.a.pos); massstab(z.s * v.length() / Math.max(0.05, z.l), true); const w = Math.atan2(-v.z, v.x) - z.w; platz.rotation.y = z.rot + w; const m = z.a.pos.clone().add(z.b.pos).multiplyScalar(0.5).sub(z.m); platz.position.copy(z.p).add(m); platz.position.y = Math.max(0.3, Math.min(1.6, platz.position.y)); beineHoehe(); schatten(); }
-function freigeben(h) { tasteLos(h); if (h.ui) { if (h.ui.gross) { const SP = spezial(); if (SP) SP.up(); } else merke(); h.ui = null; ui.dirty(); } if (h.zug) { h.zug = null; if (zwei) { zwei = null; haende.forEach(x => x.zug = null); aufbauen(); } } }
+function freigeben(h) { tasteLos(h); if (h.halt && h.halt.art === 'fenster' && h.halt.taste === 0) greifEnde(h); if (h.ui) { if (h.ui.gross) { const SP = spezial(); if (SP) SP.up(); } else merke(); h.ui = null; ui.dirty(); } if (h.zug) { h.zug = null; if (zwei) { zwei = null; haende.forEach(x => x.zug = null); aufbauen(); } } }
 
 // ---------- Controller ----------
 const modelle = new XRControllerModelFactory();
@@ -3202,10 +3241,10 @@ const HILFESEITE = {
     ['🔍 Ansicht', ['<b>Ein Finger</b> auf freier Fläche: um die Platine herumdrehen und kippen.', '<b>Zwei Finger:</b> auseinander- und zusammenziehen zoomt, gemeinsam bewegen verschiebt, im Kreis bewegen dreht.', '<b>⤢</b> zeigt wieder die ganze Platine.']],
     ['⚙️ Einstellungen', ['Der Knopf <b>⚙️</b> unten rechts öffnet und schließt die Einstellungen (Werte, Messgeräte, Größe der Platine).']]]],
   vr: ['🥽 VR-Brille', [
-    ['🚀 Starten', ['Diese Seite im <b>Browser der Meta Quest</b> öffnen und <b>„In VR starten“</b> drücken. „Eigenes Zimmer“ zeigt die Platine in deinem Raum.']],
+    ['🚀 Starten', ['Diese Seite im <b>Browser der Meta Quest</b> öffnen und oben beim Umschalter <b>„🥽 VR“</b> drücken. „Eigenes Zimmer“ zeigt die Platine in deinem Raum.', '<b>Zurück:</b> auf der Tafel über den Reitern <b>„🖥️ Flach“</b> drücken. Die Schaltung bleibt erhalten.']],
     ['🧰 Bausteine stecken', ['<b>Grip-Taste</b> (Greiftaste seitlich am Controller) halten: Baustein aus dem Regal links nehmen, über ein Feld halten und loslassen. Das geht aus der Nähe und mit dem Strahl aus der Ferne.', '<b>Drehen:</b> Hand drehen oder Taste <b>A / X</b>, solange du den Baustein hältst.', '<b>Löschen:</b> neben der Platine loslassen.']],
     ['👆 Trigger (Zeigefinger)', ['Kurz drücken: Knöpfe und Regler bedienen, Schalter umlegen, Baustein auswählen.', 'Auf die freie Platine zeigen und <b>halten</b>: Tisch und Platine verschieben und drehen.', '<b>Beide Trigger</b> auf der Platine halten: größer oder kleiner ziehen.']],
-    ['🚶 Bewegen', ['<b>Linker Stick:</b> gehen. <b>Rechter Stick:</b> links/rechts drehen, vor/zurück nach oben und unten schweben.', 'Im Menü: „Am Tisch“, „Von oben“ und „Mini“ (du stehst winzig auf der Platine).', '<b>B / Y:</b> Realistisch ↔ Schaltzeichen.']]]],
+    ['🚶 Bewegen', ['<b>Linker Stick:</b> gehen. <b>Rechter Stick:</b> links/rechts drehen, vor/zurück nach oben und unten schweben.', 'Im Menü: „Am Tisch“, „Von oben“ und „Mini“ (du stehst winzig auf der Platine).', '<b>Fenster verschieben:</b> auf den Rahmen oder eine freie Stelle zeigen (beim Baukasten irgendwo aufs Regal) und den <b>Trigger</b> halten. Stick vor/zurück: weiter weg oder näher. „Fenster zurücksetzen“ im Menü stellt alles zurück.', '<b>B / Y:</b> Realistisch ↔ Schaltzeichen.']]]],
 };
 const GEMEINSAM = [
   ['🔗 Verbinden', ['Bausteine auf <b>benachbarten Feldern</b> sind automatisch verbunden – wie auf der echten Steckplatte. Die Anschlüsse liegen an den Enden der grünen Linien.', 'Die <b>Leitungsbausteine</b> (gerade, Winkel, T, Kreuz) schließen den Stromkreis.', '<b>Extra-Bausteine</b> (Dioden, Transistoren, Glimmlampe, Motor …) gibt es in den beiden Laboren im Baukasten weiter unten, am Handy weiter rechts, in VR auf den Regalseiten „Extra“.', 'Das <b>Kabel</b> überbrückt beliebige Strecken: Jeder Stecker lässt sich einzeln ziehen.', 'Zu wenig Platz? In den Einstellungen unter <b>Platine</b> Breite und Tiefe vergrößern.']],
@@ -3227,9 +3266,10 @@ function gehen(x, z, y, dt) {      // Bewegung in Blickrichtung; Tempo passt sic
 function drehen(w) { const k = kopf(); rig.rotation.y += w; rig.updateMatrixWorld(true); const n = kopf(); rig.position.x += k.x - n.x; rig.position.z += k.z - n.z; }
 function controllerLesen(h, dt) {
   const g = h.gp(); if (!g) return; const b = i => !!(g.buttons[i] && g.buttons[i].pressed), neu = i => b(i) && !h.tast[i], weg = i => !b(i) && h.tast[i], tz = x => Math.abs(x) < 0.16 ? 0 : (x - Math.sign(x) * 0.16) / 0.84, ax = tz(g.axes[2] || 0), ay = tz(g.axes[3] || 0);
-  if (neu(0)) druecken(h); if (weg(0)) freigeben(h); if (neu(1)) greifStart(h); if (weg(1) && h.halt) greifEnde(h);
+  if (neu(0)) druecken(h); if (weg(0)) freigeben(h); if (neu(1)) greifStart(h); if (weg(1) && h.halt && h.halt.taste !== 0) greifEnde(h);
   if (neu(4) && h.halt && h.halt.art === 'baustein') { h.halt.extra++; puls(h, 0.3, 15); } if (neu(5)) { sicht(App.view === 'real' ? 'schema' : 'real'); puls(h, 0.3, 15); }
-  if (h.quelle.handedness === 'left') { if (ax || ay) gehen(ax, ay, 0, dt); } else { if (S.glatt) { if (ax) drehen(-ax * 1.9 * dt); } else if (Math.abs(ax) > 0.6) { if (!h.snap) { h.snap = true; drehen(-Math.sign(ax) * Math.PI / 6); } } else h.snap = false; if (Math.abs(ay) > 0.35 && Math.abs(ay) > Math.abs(ax)) gehen(0, 0, -ay, dt); }
+  if (h.halt && h.halt.art === 'fenster') h.halt.d = Math.max(0.25, Math.min(6, h.halt.d * Math.exp(-ay * 1.6 * dt)));
+  else if (h.quelle.handedness === 'left') { if (ax || ay) gehen(ax, ay, 0, dt); } else { if (S.glatt) { if (ax) drehen(-ax * 1.9 * dt); } else if (Math.abs(ax) > 0.6) { if (!h.snap) { h.snap = true; drehen(-Math.sign(ax) * Math.PI / 6); } } else h.snap = false; if (Math.abs(ay) > 0.35 && Math.abs(ay) > Math.abs(ax)) gehen(0, 0, -ay, dt); }
   h.tast = g.buttons.map(x => x.pressed);
 }
 
@@ -3237,11 +3277,11 @@ function controllerLesen(h, dt) {
 const vrB = $('vrBtn'), arB = $('arBtn');
 async function starten(art) {
   try { const s = await navigator.xr.requestSession(art, { optionalFeatures: ['local-floor', 'bounded-floor'] }); raum.visible = art === 'immersive-vr'; scene.background = art === 'immersive-vr' ? HIMMEL : null; rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); rig.scale.setScalar(1); loslassenAlle(); maus.da = false; leiste('sideopen', true);
-    s.addEventListener('end', () => setTimeout(() => { raum.visible = true; scene.background = HIMMEL; groessePassen(); flachNeu = true; seiteAlt = ''; if (!lab()) window.buildSide(); baukasten(); aufbauen(); blick('tisch'); }, 60));
+    s.addEventListener('end', () => setTimeout(() => { raum.visible = true; scene.background = HIMMEL; S.seite = 'haupt'; groessePassen(); flachNeu = true; seiteAlt = ''; if (!lab()) window.buildSide(); baukasten(); aufbauen(); blick('tisch'); }, 60));
     await renderer.xr.setSession(s); groessePassen(); regalBauen(); aufbauen(); setTimeout(() => blick('tisch'), 500);
   } catch (e) { melde('VR-Start nicht möglich: ' + e.message); }
 }
-if (navigator.xr && (quest || !finger())) { navigator.xr.isSessionSupported('immersive-vr').then(ok => { if (ok) vrB.style.display = ''; }).catch(() => {}); navigator.xr.isSessionSupported('immersive-ar').then(ok => { if (ok && quest) arB.style.display = ''; }).catch(() => {}); }
+if (navigator.xr && (quest || !finger())) { navigator.xr.isSessionSupported('immersive-vr').then(ok => { if (ok) $('modusSeg').style.display = ''; }).catch(() => {}); navigator.xr.isSessionSupported('immersive-ar').then(ok => { if (ok && quest) arB.style.display = ''; }).catch(() => {}); }
 vrB.onclick = () => starten('immersive-vr'); arB.onclick = () => starten('immersive-ar');
 
 // ---------- Hauptschleife ----------
@@ -3252,10 +3292,10 @@ renderer.setAnimationLoop(ts => { bilder++;
   for (const h of haende) { if (h.vr ? !(inVR && h.an) : (inVR || !h.da)) continue;
     if (h.vr) { h.c.updateWorldMatrix(true, false); h.c.matrixWorld.decompose(h.pos, h.quat, vB); h.ray.origin.copy(h.pos); h.ray.direction.set(0, 0, -1).applyQuaternion(h.quat); } else mausNeu();
     if (!h.halt && !h.ui && !h.zug) suche(h);
-    if (h.vr) { controllerLesen(h, dt); const l = h.halt ? 0.07 : h.dist / rig.scale.x; h.strahl.scale.z = l; h.punkt.position.z = -l; h.strahl.visible = h.punkt.visible = !h.halt || h.halt.art !== 'baustein'; } else cv.style.cursor = h.halt ? 'grabbing' : h.ziel ? 'grab' : 'default';
+    if (h.vr) { controllerLesen(h, dt); const l = h.halt ? (h.halt.art === 'fenster' ? h.halt.d / rig.scale.x : 0.07) : h.dist / rig.scale.x; h.strahl.scale.z = l; h.punkt.position.z = -l; h.strahl.visible = h.punkt.visible = !h.halt || h.halt.art !== 'baustein'; } else cv.style.cursor = h.halt ? 'grabbing' : h.ziel ? 'grab' : 'default';
     if (h.halt) greifZug(h, dt); else ziehen(h); }
   if (zwei) zweiZug();
-  for (const T of ui.tafeln) { let hv = null; for (const h of haende) if (h.tafel && h.tafel.T === T && (h.vr ? inVR && h.an : !inVR)) { const r = T.treffer(h.tafel.px, h.tafel.py); if (r) hv = r.id; } if (hv !== T.hov) { T.hov = hv; T.neu = true; } }
+  for (const T of ui.tafeln) { let hv = null; for (const h of haende) if (h.tafel && h.tafel.T === T && (h.vr ? inVR && h.an : !inVR)) { const r = T.treffer(h.tafel.px, h.tafel.py); if (r) hv = r.id; } if (hv !== T.hov) { T.hov = hv; T.neu = true; } const fest = haende.some(h => h.vr && h.an && (h.halt && h.halt.art === 'fenster' ? h.halt.o === fensterVon(T) : !h.ui && h.tafel && h.tafel.T === T && !T.treffer(h.tafel.px, h.tafel.py) && (T !== gross || h.tafel.px < 0 || h.tafel.py < 0 || h.tafel.px > T.w || h.tafel.py > T.h))); T.rahmen.color.set(fest ? '#2f80ed' : '#30363d'); }
   if (L) {
     rechne(L, App.paused ? 0 : dt * App.speed);
     for (const e of L.els) { const a = ansicht.get(e); if (!a) continue; if (e.type !== 'kabel') { e._q = quadrant(vA.copy(a.g.position).multiplyScalar(brett.userData.s), a.g.rotation.y, e._q); } a.update(e, dt); if (a.schild) { a.schild.getWorldPosition(vA); const gr = Math.max(0.75, Math.min(2.6, vA.distanceTo(kamera.getWorldPosition(vB)) / 0.75 / rig.scale.x)) * (inVR ? 1 : 1.15); a.schild.scale.set(0.096 * gr, 0.018 * gr, 1); const x = S.werte ? wertText(e) : ''; a.schild.text(App.view === 'real' ? x : /lampeReal|kondensator|material|ntc|ptc|ldr|drehwid|potentio|solar|motor|heizw/.test(e.type) ? x : ''); a.schild.position.set(0, klotzH() + (App.view === 'real' ? (/^lampe/.test(e.type) ? 0.072 : /transistor|motor|glimm|trafo/.test(e.type) ? 0.058 : 0.046) : 0.024), 0); if (METER[e.type] && App.view === 'real') { const w = (e._q || 0) * Math.PI / 2; a.schild.position.set(-Math.sin(w) * 0.05, a.schild.position.y, -Math.cos(w) * 0.05); } } }
