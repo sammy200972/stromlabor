@@ -2620,7 +2620,7 @@ const scene = new THREE.Scene(), HIMMEL = new THREE.Color('#e4eaee'); scene.back
 { const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromScene(new RoomEnvironment(), 0.03).texture; scene.environmentIntensity = 0.62; }
 const kamera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.02, 40), rig = new THREE.Group(); rig.add(kamera); scene.add(rig);
 kamera.position.set(0, 1.58, 0);
-const sonne = new THREE.DirectionalLight('#fff3e0', 2.1); sonne.position.set(-1.6, 3.4, 0.7); sonne.target.position.set(0, 0.38, -0.8); sonne.castShadow = true;
+const sonne = new THREE.DirectionalLight('#fff3e0', 2.1); sonne.position.set(-1.6, 3.4, 0.7); sonne.target.position.set(0, 0.32, -0.8); sonne.castShadow = true;
 sonne.shadow.mapSize.set(2048, 2048); sonne.shadow.camera.near = 0.5; sonne.shadow.camera.far = 7; sonne.shadow.bias = -0.0004; sonne.shadow.normalBias = 0.004; scene.add(sonne, sonne.target);
 
 // ---------- Physiksaal ----------
@@ -2649,7 +2649,7 @@ PHYSIKER.forEach(([datei, name, jahre, wofuer], i) => new THREE.TextureLoader().
 }, undefined, () => {}));      // fehlt eine Datei, bleibt der Platz an der Wand leer
 
 // ---------- Tisch und Steckplatte ----------
-const platz = new THREE.Group(); platz.position.set(0, 0.38, -0.72); scene.add(platz);       // Tisch + Platine, verschiebbar
+const platz = new THREE.Group(); platz.position.set(0, 0.32, -0.72); scene.add(platz);       // Tisch + Platine, verschiebbar
 const tisch = new THREE.Group(), brett = new THREE.Group(), bausteine = new THREE.Group(); platz.add(tisch, brett); brett.add(bausteine);
 const PLATTE_H = 0.03; brett.userData.s = 1;
 const tischHolz = std({ roughness: 0.42, map: canvasTex(1024, 512, (c, w, h) => holz(c, w, h, '#b98a5a', '#5f3d1e', 150)) });
@@ -2869,7 +2869,7 @@ const menueT = new Tafel(1500, 640, 1.5, (T, k) => {
   T.text('Maßstab ' + fmtNum(brett.userData.s * 100, 0) + ' %', x, 435, 24); g('−', x + 230, 404, () => massstab(brett.userData.s / 1.15)); g('+', x + 343, 404, () => massstab(brett.userData.s * 1.15));
   T.text(`Tischhöhe ${Math.round(platz.position.y * 100)} cm`, x, 507, 24, { max: 222 }); g('−', x + 230, 476, () => { platz.position.y = Math.max(0.3, platz.position.y - 0.05); beineHoehe(); schatten(); }); g('+', x + 343, 476, () => { platz.position.y = Math.min(1.5, platz.position.y + 0.05); beineHoehe(); schatten(); });
   const z = 1015; T.text('Schaltung', z, 34, 26, { fett: true }); T.knopf('Beispiele', z, 58, 222, 72, () => seiteAuf('beispiele')); T.knopf('Fenster zurücksetzen', z + 232, 58, 222, 72, fensterZurueck, { gr: 20 });
-  T.knopf('↩ Rückgängig', z, 142, 222, 58, () => verlauf(-1), { aus: L.hi <= 0, gr: 23 }); T.knopf('↪ Wiederholen', z + 232, 142, 222, 58, () => verlauf(1), { aus: L.hi >= L.hist.length - 1, gr: 23 }); T.knopf('Platine leeren', z, 212, 222, 58, () => leeren(), { f: '#a51111', gr: 23 }); T.knopf('Tisch zurückholen', z + 232, 212, 222, 58, () => { platz.position.set(0, 0.38, -0.72); platz.rotation.y = 0; massstab(1); blick('tisch'); }, { gr: 21 });
+  T.knopf('↩ Rückgängig', z, 142, 222, 58, () => verlauf(-1), { aus: L.hi <= 0, gr: 23 }); T.knopf('↪ Wiederholen', z + 232, 142, 222, 58, () => verlauf(1), { aus: L.hi >= L.hist.length - 1, gr: 23 }); T.knopf('Platine leeren', z, 212, 222, 58, () => leeren(), { f: '#a51111', gr: 23 }); T.knopf('Tisch zurückholen', z + 232, 212, 222, 58, () => { platz.position.set(0, 0.32, -0.72); platz.rotation.y = 0; massstab(1); blick('tisch'); }, { gr: 21 });
   if (SCREENS[S.screen].lab) { T.text('Stoppuhr', z, 312, 26, { fett: true }); T.text(fmtNum(L.uhr.t, 2) + ' s', z + 454, 312, 32, { a: 'right', fett: true }); T.knopf(L.uhr.an ? 'Stopp' : 'Start', z, 336, 222, 58, () => { L.uhr.an = !L.uhr.an; ui.dirty(); }, { an: L.uhr.an, id: 'uhr' }); T.knopf('0', z + 232, 336, 222, 58, () => { L.uhr.t = 0; ui.dirty(); }, { id: 'uhr0' });
     const f = L.wireR <= 1.01e-4 ? 0 : L.wireR; T.regler('Leitungswiderstand', fmtNum(f, 2) + ' Ω je Feld', z, 424, 454, f, v => { L.wireR = Math.max(1e-4, Math.round(v * 50) / 50); }); }
   const nun = performance.now(), warn = warnText(L), txt = S.meldT > nun ? S.meldung : warn;
@@ -2953,7 +2953,7 @@ const klick2 = s => { const b = seiteEl.querySelector(s); if (b) b.click(); ui.d
 const hauptF = new THREE.Group(); scene.add(hauptF); hauptF.add(reiterT.g, menueT.g, gross.g);      // Knopfleiste, Reiter und Menü (oder Versuchstafel) sind ein Fenster
 const fenster = () => [hauptF, eigenT.g, diagT.g, regal];
 const fensterVon = T => T === regalT ? regal : T.g.parent === hauptF ? hauptF : T.g;
-function fensterZurueck() { fenster().forEach(o => o.userData.frei = false); platz.position.set(0, 0.38, -0.72); platz.rotation.set(0, 0, 0); aufbauen(); blick('tisch'); if (imVR()) { rig.updateMatrixWorld(true); infoZeigen('Zurückgesetzt', 'Fenster und Tisch stehen wieder wie am Anfang', true); } ui.dirty(); }      // auch der Tisch steht wieder gerade davor, Größe und Schaltung bleiben
+function fensterZurueck() { fenster().forEach(o => o.userData.frei = false); platz.position.set(0, 0.32, -0.72); platz.rotation.set(0, 0, 0); aufbauen(); blick('tisch'); if (imVR()) { rig.updateMatrixWorld(true); infoZeigen('Zurückgesetzt', 'Fenster und Tisch stehen wieder wie am Anfang', true); } ui.dirty(); }      // auch der Tisch steht wieder gerade davor, Größe und Schaltung bleiben
 function regalTafel() { regalT.g.position.copy(regal.localToWorld(V3(0, Math.ceil(((gruppen()[S.regal || 0] || [0, []])[1]).length / 4) * 0.138 + 0.16, 0))); regalT.g.scale.copy(regal.scale); regalT.g.quaternion.copy(regal.quaternion); }      // Leiste sitzt fest auf dem Regal
 /** fast gerade gehaltene Fenster rasten waagrecht ein, das Regal auch senkrecht */
 function einrasten(o, q) { const e = new THREE.Euler().setFromQuaternion(q, 'YXZ'); if (Math.abs(e.z) < 0.1) e.z = 0; if (o === regal && Math.abs(e.x) < 0.2) e.x = 0; return q.setFromEuler(e); }
@@ -3402,7 +3402,7 @@ renderer.setAnimationLoop(ts => { bilder++;
 groessePassen(); reiter('einfuehrung');
 if (/[?&]beispiel=(\d+)/.test(location.search)) beispiel(+RegExp.$1);
 /** Der Browser hebt die Seite bis zu 10 Minuten auf: beim Start nachsehen, ob es eine neuere Version gibt, und dann einmal neu laden */
-const VERSION = '2026-12-31-5';
+const VERSION = '2026-12-31-6';
 if (location.protocol === 'https:' || location.hostname === 'localhost') fetch(location.pathname, { cache: 'no-cache' }).then(a => a.ok ? a.text() : '').then(t => {
   const m = /const VERSION = '([^']+)'/.exec(t); if (!m || m[1] === VERSION || imVR() || sessionStorage.getItem('stromlabor-neu') === m[1]) return; sessionStorage.setItem('stromlabor-neu', m[1]); location.reload();
 }).catch(() => {});
