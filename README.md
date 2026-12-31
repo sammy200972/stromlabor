@@ -61,7 +61,7 @@ Funktioniert mit Maus und Touch (Tablet, interaktive Tafel).
 Die Datei braucht Internet (Three.js wird von jsdelivr geladen); VR funktioniert nur über eine https-Adresse.
 
 - **Darstellung:** „Realistisch“ (flacher Klotz mit fotorealistischem Bauteil) oder „Schaltzeichen“ (Klotz mit Aufdruck). Beschriftungen und Messgeräte drehen sich zum Betrachter.
-- **VR:** Grip = Baustein nehmen und einstecken, Trigger = auswählen, schalten, Platine bewegen, beide Trigger = Größe ändern, linker Stick = gehen, rechter Stick = drehen.
+- **VR:** Grip = Baustein nehmen und einstecken, Trigger = auswählen, schalten, gestecktes Bauteil auf der Platine verschieben oder (auf freier Fläche) die Platine bewegen, beide Trigger = Größe ändern, linker Stick = gehen, rechter Stick = drehen.
 - **Umschalter Flach / VR:** in der flachen Darstellung links oben, in VR auf der Tafel über den Reitern. Dort sind auch Zeitdiagramme, Steuerung, Beispiele, Speichern und Laden.
 - **Steckplätze (VR):** Knopf mit dem Platinen-Symbol über dem Baukasten oder Taste A einschalten, dann mit beiden Triggern an der Platine ziehen. Ausgeschaltet ändern beide Trigger wie bisher die Größe.
 - **Fenster verschieben (VR):** Rahmen oder freie Stelle einer Tafel bzw. das Regal mit dem Trigger ziehen; das Fenster dreht sich mit dem Controller mit. Stick vor/zurück ändert die Entfernung, links/rechts dreht. Neigen und Drehen wirken verstärkt. Mit beiden Triggern lässt es sich vergrößern, verkleinern, drehen und kippen. „Fenster zurücksetzen“ stellt Fenster und Tisch zurück.
