@@ -16,3 +16,4 @@ Alle Porträts stammen von Wikimedia Commons, zugeschnitten und verkleinert. Urh
 | `newton.jpg` | [GodfreyKneller-IsaacNewton-1689.jpg](https://commons.wikimedia.org/wiki/File:GodfreyKneller-IsaacNewton-1689.jpg) |
 | `galilei.jpg` | [Justus Sustermans - Portrait of Galileo Galilei, 1636.jpg](https://commons.wikimedia.org/wiki/File:Justus_Sustermans_-_Portrait_of_Galileo_Galilei,_1636.jpg) |
 | `oersted.jpg` | [Hans Christian Ørsted daguerreotype.jpg](https://commons.wikimedia.org/wiki/File:Hans_Christian_%C3%98rsted_daguerreotype.jpg) |
+| `coulomb.jpg` | [Charles de coulomb.jpg](https://commons.wikimedia.org/wiki/File:Charles_de_coulomb.jpg) |
