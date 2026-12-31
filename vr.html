@@ -2854,7 +2854,7 @@ const menueT = new Tafel(1500, 640, 1.5, (T, k) => {
   if (S.seite === 'speichern' || S.seite === 'laden') { const sp = speicher(), sichern = S.seite === 'speichern'; T.text(sichern ? 'Schaltung speichern (in diesem Browser)' : 'Schaltung laden (aus diesem Browser)', 30, 44, 34, { fett: true }); T.knopf('Zurück', 1290, 16, 185, 58, () => seiteAuf('haupt'));
     for (let i = 1; i <= 6; i++) { const y = 96 + (i - 1) * 86, d = sp[i]; T.text('Platz ' + i, 40, y + 34, 28, { fett: true }); T.text(d ? `${d.n} Bausteine · ${(REITER.find(r => r[0] === d.screen) || ['', ''])[1]} · ${d.zeit}` : 'leer', 190, y + 34, 25, { f: '#475569' });
       T.knopf(sichern ? 'Speichern' : 'Laden', 1215, y, 240, 68, () => sichern ? platzSpeichern(i) : platzLaden(i), { aus: sichern ? !L : !d }); } return; }
-  if (S.seite === 'hilfe') { T.text('Steuerung in der VR-Brille', 30, 40, 36, { fett: true }); T.knopf('Zurück', 1290, 12, 185, 58, () => seiteAuf('haupt')); const roh = s => s.replace(/<[^>]+>/g, ''); let y = [92, 92];
+  if (S.seite === 'hilfe') { T.text('Steuerung in der VR-Brille', 30, 40, 36, { fett: true }); T.text('Version ' + VERSION, 560, 42, 20, { f: '#475569' }); T.knopf('Zurück', 1290, 12, 185, 58, () => seiteAuf('haupt')); const roh = s => s.replace(/<[^>]+>/g, ''); let y = [92, 92];
     for (const [ti, ps] of HILFESEITE.vr[1].slice(1).concat(GEMEINSAM.slice(0, 1), [[GEMEINSAM[2][0], GEMEINSAM[2][1].slice(0, 3)]])) { const s = y[1] < y[0] ? 1 : 0, xx = 30 + s * 735; T.text(ti, xx, y[s], 25, { fett: true, f: '#1c5fa8' }); y[s] += 33; for (const p of ps) y[s] = T.absatz('• ' + roh(p), xx, y[s], 700, 17) - 5; y[s] += 8; } return; }
   // Hauptseite
   T.text('Darstellung', 30, 34, 26, { fett: true }); kachelwahl(T, 30, 58, 232, 72, [['real', 'Realistisch'], ['schema', 'Schaltzeichen']], App.view, sicht);
@@ -3401,6 +3401,11 @@ renderer.setAnimationLoop(ts => { bilder++;
 });
 groessePassen(); reiter('einfuehrung');
 if (/[?&]beispiel=(\d+)/.test(location.search)) beispiel(+RegExp.$1);
+/** Der Browser hebt die Seite bis zu 10 Minuten auf: beim Start nachsehen, ob es eine neuere Version gibt, und dann einmal neu laden */
+const VERSION = '2026-12-31-1';
+if (location.protocol === 'https:' || location.hostname === 'localhost') fetch(location.pathname, { cache: 'no-cache' }).then(a => a.ok ? a.text() : '').then(t => {
+  const m = /const VERSION = '([^']+)'/.exec(t); if (!m || m[1] === VERSION || imVR() || sessionStorage.getItem('stromlabor-neu') === m[1]) return; sessionStorage.setItem('stromlabor-neu', m[1]); location.reload();
+}).catch(() => {});
 window.VR = { S, lab, beispiel, sicht, reiter, blick, massstab, groesse, haende, griffe, kamera, rig, renderer, scene, platz, brett, ansicht, vm, am, quadrant, orbit, App, maus, infoS };       // für Tests in der Konsole
 </script>
 </body>
