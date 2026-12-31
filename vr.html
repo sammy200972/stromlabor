@@ -2832,7 +2832,7 @@ class Tafel {
   text(s, x, y, gr = 26, o = {}) { const k = this.k; k.font = `${o.fett ? 700 : 500} ${gr}px "Segoe UI",system-ui,sans-serif`; k.fillStyle = o.f || '#1d2733'; k.textAlign = o.a || 'left'; k.textBaseline = 'middle'; k.fillText(s, x, y, o.max); }
   absatz(s, x, y, b, gr = 22, f = '#475569') { const k = this.k; k.font = `500 ${gr}px "Segoe UI",system-ui,sans-serif`; k.fillStyle = f; k.textAlign = 'left'; k.textBaseline = 'middle'; let z = ''; for (const w of s.split(' ')) { if (k.measureText(z + w).width > b) { k.fillText(z, x, y); y += gr * 1.35; z = ''; } z += w + ' '; } k.fillText(z, x, y); return y + gr * 1.5; }
   knopf(s, x, y, b, h, fn, o = {}) { const k = this.k, id = o.id || s + x + ',' + y, hv = this.hov === id; k.beginPath(); k.roundRect(x, y, b, h, 12); k.fillStyle = o.aus ? '#e2e8f0' : o.an ? '#1c5fa8' : hv ? '#cfe2f7' : '#ffffff'; k.fill(); k.lineWidth = hv ? 4 : 2; k.strokeStyle = hv ? '#1c5fa8' : '#c3cedb'; k.stroke(); this.text(s, x + b / 2, y + h / 2 + 1, o.gr || 25, { a: 'center', f: o.aus ? '#94a3b8' : o.an ? '#fff' : o.f || '#1d2733', fett: true, max: b - 14 }); if (!o.aus) this.hits.push({ id, x, y, b, h, fn }); }
-  regler(name, wert, x, y, b, f, setze) { const k = this.k, id = 'r' + name, hv = this.hov === id; this.text(name, x, y + 14, 24); this.text(wert, x + b, y + 14, 25, { a: 'right', fett: true }); const yy = y + 50; k.beginPath(); k.roundRect(x, yy - 7, b, 14, 7); k.fillStyle = '#d5dde7'; k.fill(); k.beginPath(); k.roundRect(x, yy - 7, Math.max(14, b * f), 14, 7); k.fillStyle = '#1c5fa8'; k.fill(); k.beginPath(); k.arc(x + b * f, yy, hv ? 20 : 17, 0, 7); k.fillStyle = '#fff'; k.fill(); k.lineWidth = 5; k.strokeStyle = '#1c5fa8'; k.stroke(); this.hits.push({ id, x: x - 24, y: yy - 28, b: b + 48, h: 56, zieh: px => { setze(Math.max(0, Math.min(1, (px - x) / b))); this.neu = true; } }); }
+  regler(name, wert, x, y, b, f, setze) { const k = this.k, id = 'r' + name, hv = this.hov === id; this.text(name, x, y + 14, 24); this.text(wert, x + b, y + 14, 25, { a: 'right', fett: true }); const yy = y + 50; k.beginPath(); k.roundRect(x, yy - 7, b, 14, 7); k.fillStyle = '#d5dde7'; k.fill(); k.beginPath(); k.roundRect(x, yy - 7, Math.max(14, b * f), 14, 7); k.fillStyle = '#1c5fa8'; k.fill(); k.beginPath(); k.arc(x + b * f, yy, hv ? 20 : 17, 0, 7); k.fillStyle = '#fff'; k.fill(); k.lineWidth = 5; k.strokeStyle = '#1c5fa8'; k.stroke(); this.hits.push({ id, x: x - 24, y: yy - 28, b: b + 48, h: 56, zurueck: () => setze(f), zieh: px => { setze(Math.max(0, Math.min(1, (px - x) / b))); this.neu = true; } }); }
   treffer(px, py) { for (let i = this.hits.length - 1; i >= 0; i--) { const h = this.hits[i]; if (px >= h.x && px <= h.x + h.b && py >= h.y && py <= h.y + h.h) return h; } return null; }
 }
 const kachelwahl = (T, x, y, b, h, opts, cur, fn) => opts.forEach(([v, l], i) => T.knopf(l, x + i * b, y, b - 8, h, () => { fn(v); ui.dirty(); }, { an: v === cur, id: 'w' + v + x + y }));
@@ -2954,31 +2954,33 @@ const hauptF = new THREE.Group(); scene.add(hauptF); hauptF.add(reiterT.g, menue
 const fenster = () => [hauptF, eigenT.g, diagT.g, regal];
 const fensterVon = T => T === regalT ? regal : T.g.parent === hauptF ? hauptF : T.g;
 function fensterZurueck() { fenster().forEach(o => o.userData.frei = false); umgebung(); ui.dirty(); }
-function regalTafel() { regalT.g.position.copy(regal.position); regalT.g.position.y += Math.ceil(((gruppen()[S.regal || 0] || [0, []])[1]).length / 4) * 0.138 * regal.scale.y + 0.16 * regal.scale.y; regalT.g.scale.copy(regal.scale); regalT.g.rotation.set(0, regal.rotation.y, 0); }
+function regalTafel() { regalT.g.position.copy(regal.localToWorld(V3(0, Math.ceil(((gruppen()[S.regal || 0] || [0, []])[1]).length / 4) * 0.138 + 0.16, 0))); regalT.g.scale.copy(regal.scale); regalT.g.quaternion.copy(regal.quaternion); }      // Leiste sitzt fest auf dem Regal
+/** fast gerade gehaltene Fenster rasten waagrecht ein, das Regal auch senkrecht */
+function einrasten(o, q) { const e = new THREE.Euler().setFromQuaternion(q, 'YXZ'); if (Math.abs(e.z) < 0.1) e.z = 0; if (o === regal && Math.abs(e.x) < 0.2) e.x = 0; return q.setFromEuler(e); }
 function fensterStart(h, o, taste) {      // Griffpunkt merken: er bleibt beim Verschieben am Strahl
-  const d = Math.max(0.05, h.dist); h.ui = null; h.halt = { art: 'fenster', taste, o, d, griff: o.worldToLocal(h.ray.at(d, V3(0, 0, 0))), rel: h.quat.clone().invert().multiply(o.quaternion), dreh: 0, gr: o.scale.x / (o.userData.eigen || 1), weit: Math.max(0.3, kopf().distanceTo(h.ray.at(d, V3(0, 0, 0)))) }; o.userData.frei = true; puls(h, 0.5, 35); ton(520); ui.dirty(); return true;
+  const d = Math.max(0.05, h.dist); h.ui = null; h.halt = { art: 'fenster', taste, o, d, griff: o.worldToLocal(h.ray.at(d, V3(0, 0, 0))), rel: h.quat.clone().invert().multiply(o.quaternion), dreh: 0, d0: d, arm: h.pos.distanceTo(kopf()), gr: o.scale.x / (o.userData.eigen || 1), weit: Math.max(0.3, kopf().distanceTo(h.ray.at(d, V3(0, 0, 0)))) }; o.userData.frei = true; puls(h, 0.5, 35); ton(520); ui.dirty(); return true;
 }
-const gierVon = q => Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.x * q.x + q.y * q.y));
-function imRaum(o) { if (!raum.visible) return; const k = o.scale.x, oben = (o === hauptF ? reiterT.g.position.y + 0.11 : o === regal ? regalT.g.position.y - regal.position.y + 0.07 * k : 0.42) * (o === regal ? 1 : k); o.position.set(Math.max(-5.6, Math.min(5.6, o.position.x)), Math.min(3.36 - oben, o.position.y), Math.max(-5.7, Math.min(5.7, o.position.z))); }      // nicht durch Decke und Wände if (o === regal) { regalTafel(); schatten(); }
+function imRaum(o) { if (!raum.visible) return; const k = o.scale.x, oben = (o === hauptF ? reiterT.g.position.y + 0.11 : o === regal ? regalT.g.position.y - regal.position.y + 0.07 * k : 0.42) * (o === regal ? 1 : k); o.position.set(Math.max(-5.6, Math.min(5.6, o.position.x)), Math.min(3.36 - oben, o.position.y), Math.max(-5.7, Math.min(5.7, o.position.z))); }      // nicht durch Decke und Wände
 let fZwei = null;      // Fenster mit beiden Händen: Abstand der Hände = Größe, Richtung = Drehung, Mitte = Ort
-function fensterZwei(a, b) {
-  const o = a.halt.o, v = b.pos.clone().sub(a.pos); h2(b, o); fZwei = { a, b, o, l: Math.max(0.05, v.length()), v: v.normalize(), m: a.pos.clone().add(b.pos).multiplyScalar(0.5), q: o.quaternion.clone(), p: o.position.clone(), s: o.scale.x, auto: o.scale.x / (o.userData.eigen || 1) }; puls(a, 0.4, 25); puls(b, 0.4, 25);
+function fensterZwei(a, b, o) {
+  if (!a.halt) h2(a, o); const v = b.pos.clone().sub(a.pos); h2(b, o); fZwei = { a, b, o, l: Math.max(0.05, v.length()), v: v.normalize(), m: a.pos.clone().add(b.pos).multiplyScalar(0.5), q: o.quaternion.clone(), p: o.position.clone(), s: o.scale.x, auto: o.scale.x / (o.userData.eigen || 1) }; puls(a, 0.4, 25); puls(b, 0.4, 25);
 }
 const h2 = (h, o) => { h.ui = null; h.halt = { art: 'fenster', taste: 0, o, d: h.dist, dreh: 0 }; };
 function fensterZweiZug() {
   const z = fZwei, o = z.o, v = z.b.pos.clone().sub(z.a.pos), l = Math.max(0.05, v.length()), d = new THREE.Quaternion().setFromUnitVectors(z.v, v.normalize()).multiply(z.q);
-  if (o === regal) o.rotation.set(0, gierVon(d), 0); else { const e = new THREE.Euler().setFromQuaternion(d, 'YXZ'); if (Math.abs(e.z) < 0.1) e.z = 0; o.quaternion.setFromEuler(e); }
+  o.quaternion.copy(einrasten(o, d));
   o.scale.setScalar(Math.max(0.4, Math.min(4, z.s * l / z.l))); o.userData.eigen = o.scale.x / z.auto; o.position.copy(z.p).add(z.a.pos.clone().add(z.b.pos).multiplyScalar(0.5).sub(z.m)); if (o === regal) { regalTafel(); schatten(); } imRaum(o); if (o === regal) regalTafel();
 }
 function fensterZug(h, dt) {      // folgt Strahl und Drehung des Controllers; Stick: vor/zurück = Entfernung, links/rechts = um die Hochachse drehen.
                                  // Weiter weg wird das Fenster gebremst größer, damit es gut lesbar bleibt
   if (fZwei) { if (h === fZwei.b) fensterZweiZug(); return; }
   const H = h.halt, o = H.o, z = new THREE.Quaternion().setFromAxisAngle(hoch, H.dreh).multiply(h.quat).multiply(H.rel);
-  if (o === regal) z.setFromAxisAngle(hoch, gierVon(z)); else { const e = new THREE.Euler().setFromQuaternion(z, 'YXZ'); if (Math.abs(e.z) < 0.1) { e.z = 0; z.setFromEuler(e); } }      // Regal bleibt senkrecht, fast gerade Fenster rasten waagrecht ein
-  o.quaternion.slerp(z, Math.min(1, dt * 18)); if (o === regal) o.rotation.set(0, gierVon(o.quaternion), 0);
+  einrasten(o, z);
+  o.quaternion.slerp(z, Math.min(1, dt * 18));
+  const arm = Math.exp(5.5 * (h.pos.distanceTo(kopf()) - H.arm) / rig.scale.x), weg = Math.max(0.25, Math.min(6, H.d0 * arm)); H.d += (weg - H.d) * Math.min(1, dt * 14);      // Hand vorstrecken = weit nach hinten, heranziehen = näher
   const p = h.ray.at(H.d, V3(0, 0, 0)); o.scale.setScalar((o.userData.eigen || 1) * Math.max(1, Math.min(2.5, H.gr * Math.pow(kopf().distanceTo(p) / H.weit, 0.65))));
   o.position.copy(p).sub(H.griff.clone().multiply(o.scale).applyQuaternion(o.quaternion));
-  imRaum(o);
+  imRaum(o); if (o === regal) { regalTafel(); schatten(); }
 }
 
 function umgebung() {        // Tafeln und Regal passend zur Größe der Platine aufstellen
@@ -3001,8 +3003,8 @@ function stelleKopf(p, yaw, s = 1) { rig.scale.setScalar(s); rig.rotation.y = 0;
 function blick(art) {
   if (!imVR()) { orbitBlick(art); return; }
   const c = platz.position, L = lab(), s = brett.userData.s, r = platz.rotation.y, d = brettHalb().d;
-  if (art === 'mini' && L) { const p = V3(0, 0.17, L.nz * G / 2 + 0.05); brett.localToWorld(p); stelleKopf(p, r, 0.11 * s); if (!renderer.xr.isPresenting) kamera.rotation.x = -0.18; return; }
-  if (art === 'oben') { const a = 0.3 + d * 0.4; stelleKopf(V3(c.x + Math.sin(r) * a, c.y + 0.62 + 0.3 * s, c.z + Math.cos(r) * a), r); if (!renderer.xr.isPresenting) kamera.rotation.x = -1.05; return; }
+  if (art === 'mini' && L) { const p = V3(0, 0.3, L.nz * G / 2 + 0.17); brett.localToWorld(p); stelleKopf(p, r, 0.11 * s); if (!renderer.xr.isPresenting) kamera.rotation.x = -0.18; return; }
+  if (art === 'oben') { const a = 0.7 + d * 0.85; stelleKopf(V3(c.x + Math.sin(r) * a, c.y + 0.62 + 0.3 * s, c.z + Math.cos(r) * a), r); return; }      // Tisch etwas weiter vorne: Blick etwa 40° nach unten, schont den Nacken
   if (renderer.xr.isPresenting) { rig.scale.setScalar(1); rig.position.set(0, 0, 0); rig.rotation.y = 0; rig.updateMatrixWorld(true); const k = kopf(); stelleKopf(V3(c.x + Math.sin(r) * (d + 0.3), k.y, c.z + Math.cos(r) * (d + 0.3)), r); rig.position.y = 0; }
   else { stelleKopf(V3(c.x + Math.sin(r) * (d + 0.62), 1.62, c.z + Math.cos(r) * (d + 0.62)), r); kamera.rotation.x = -0.36; }
 }
@@ -3037,7 +3039,7 @@ function suche(h) {            // Was liegt unter dem Zeiger?
 const handYaw = h => { const v = V3(1, 0, 0).applyQuaternion(h.quat); return Math.atan2(-v.z, v.x); };
 
 function greifStart(h) {
-  const z = h.ziel, L = lab(); if (h.halt) return false; if (h.vr && !z && h.tafel) { if (h.ui) freigeben(h); return fensterStart(h, fensterVon(h.tafel.T), 1); } if (!z || !L || z.art === 'regalwand') return false; let e = z.e; tasteLos(h); puls(h, 0.5, 35); ton(520);
+  const z = h.ziel, L = lab(); if (h.halt) return false; if (h.vr && !z && h.tafel) { h.ui = null; return fensterStart(h, fensterVon(h.tafel.T), 1); } if (!z || !L || z.art === 'regalwand') return false; let e = z.e; tasteLos(h); puls(h, 0.5, 35); ton(520);
   if (z.art === 'spitze') { h.halt = { art: 'spitze', s: z.s }; z.s.hand = h; z.s.an = null; return true; }
   if (z.art === 'zange') { h.halt = { art: 'zange' }; am.hand = h; am.an = null; return true; }
   if (z.art === 'stecker') { h.halt = { art: 'stecker', e, n: z.n, alt: [e.a, e.b] }; return true; }
@@ -3081,7 +3083,9 @@ let bilder = 0;      // gezeichnete Bilder: Auch ein kurzer Druck soll mindesten
 function tasten(h, e) { h.taste = e; e.closed = true; h.tasteT = performance.now(); h.tasteB = bilder; lab().sim.beSteps = 2; ton(900, 0.03); }
 function tasteLos(h) { const e = h.taste; if (!e) return; h.taste = null; const L = lab(); const b = h.tasteB, los = () => { if (bilder - b < 4) { setTimeout(los, 20); return; } if (haende.some(x => x.taste === e)) return; e.closed = false; if (L) L.sim.beSteps = 2; }; setTimeout(los, Math.max(0, 180 - performance.now() + h.tasteT)); }
 function druecken(h) {          // Trigger / Mausklick
-  if (h.halt) return; const f = h.vr && haende.find(x => x !== h && x.halt && x.halt.art === 'fenster' && x.halt.taste === 0); if (f && !(h.tafel && fensterVon(h.tafel.T) !== f.halt.o)) { fensterZwei(f, h); return; }
+  if (h.halt) return; const f = h.vr && haende.find(x => x !== h && x.halt && x.halt.art === 'fenster' && x.halt.taste === 0); if (f && !(h.tafel && fensterVon(h.tafel.T) !== f.halt.o)) { fensterZwei(f, h, f.halt.o); return; }
+  const w = h.vr && (h.tafel ? fensterVon(h.tafel.T) : h.ziel && /^regal/.test(h.ziel.art) ? regal : null), g = w && haende.find(x => x !== h && x.vr && x.ui && fensterVon(x.ui.T) === w); if (g) { if (g.ui.gross && !g.ui.warte) { const SP = spezial(); if (SP) SP.up(); } else if (!g.ui.warte && g.ui.t && g.ui.t.zurueck) g.ui.t.zurueck(); g.ui = null; fensterZwei(g, h, w); return; }      // beide Trigger auf einem Fenster: immer Größe und Drehung, nie ein Menüpunkt
+  if (h.vr && h.tafel) { const { T, px, py } = h.tafel, t = T === gross ? null : T.treffer(px, py), rand = px < 0 || py < 0 || px > T.w || py > T.h; if (t || T === gross && !rand) { puls(h, 0.3, 15); h.ui = { T, t, gross: T === gross, px, py, warte: performance.now() }; return; } }      // ausgelöst wird erst beim Loslassen (Knopf) bzw. nach kurzer Wartezeit (Regler)
   if (h.tafel) { const { T, px, py } = h.tafel, rand = px < 0 || py < 0 || px > T.w || py > T.h; if (h.vr && (rand || T !== gross && !T.treffer(px, py))) { fensterStart(h, fensterVon(T), 0); return; } if (T === gross) { h.ui = { T, gross: true }; const SP = spezial(); if (SP) SP.down({ x: px, y: py }); return; } const t = T.treffer(px, py); if (t) { puls(h, 0.3, 15); ton(700, 0.02); if (t.zieh) { h.ui = { T, t }; t.zieh(px); } else t.fn(); ui.dirty(); } return; }
   const z = h.ziel; if (h.vr && z && (z.art === 'regal' || z.art === 'regalwand')) { fensterStart(h, regal, 0); return; } if (z && z.e) { S.sel = z.e; matSeite = z.e.type === 'material' ? Math.floor(MATERIALIEN.findIndex(m => m.id === z.e.mat) / 10) : 0; if (z.e.type === 'schalter' || z.e.type === 'umschalter') schalte(z.e); if (z.e.type === 'taster') tasten(h, z.e); puls(h, 0.3, 15); ui.dirty(); return; }
   if (h.platte && h.vr) { h.zug = { d: h.dist, versatz: platz.position.clone().sub(h.ray.at(h.dist, V3(0, 0, 0))), yaw: handYaw(h), rot: platz.rotation.y, mitte: platz.position.clone(), start: h.ray.at(h.dist, V3(0, 0, 0)) }; const a = haende.find(x => x !== h && x.zug); if (a) zweiStart(a, h); }
@@ -3097,13 +3101,19 @@ function plaetzeSetzen(z) {
   z.di += di; z.dj += dj; L.nx = nx; L.nz = nz; netzBauen(L); aufbauen(); puls(z.a, 0.15, 12); puls(z.b, 0.15, 12);
 }
 function zweiStart(a, b) { const v = b.pos.clone().sub(a.pos); zwei = { a, b, l: v.length(), w: Math.atan2(-v.z, v.x), s: brett.userData.s, rot: platz.rotation.y, m: a.pos.clone().add(b.pos).multiplyScalar(0.5), p: platz.position.clone() }; const L = lab(), pa = strahlPlatte(a.ray), pb = strahlPlatte(b.ray); if (S.plaetze && L && pa && pb && !haende.some(h => h.halt)) zwei.pl = { a, b, nx0: L.nx, nz0: L.nz, nx: L.nx, nz: L.nz, di: 0, dj: 0, x: Math.abs(pa.x - pb.x), z: Math.abs(pa.z - pb.z) }; }
+/** wartenden Regler oder die Versuchstafel wirklich anfassen */
+function uiStart(u) { u.warte = 0; if (u.gross) { const SP = spezial(); if (SP) SP.down({ x: u.px, y: u.py }); } else if (u.t.zieh) { ton(700, 0.02); u.t.zieh(u.px); } }
+function uiEnde(h) {      // Trigger losgelassen: Knopf auslösen, wenn der Strahl noch in der Nähe ist
+  const u = h.ui; if (!u.warte) return; if (u.gross || u.t.zieh) { uiStart(u); return; } const r = strahlTafel(h.ray, u.T), t = u.T.hits.find(x => x.id === u.t.id); h.ui = null; if (r && t && Math.hypot(r.px - u.px, r.py - u.py) < Math.max(60, t.h)) { ton(700, 0.02); t.fn(); merke(); } ui.dirty();
+}
 function ziehen(h) {
+  if (h.ui && h.ui.warte) { if (h.ui.gross || h.ui.t.zieh) { if (performance.now() - h.ui.warte < 160) return; uiStart(h.ui); } else return; }
   if (h.ui) { const T = h.ui.T, r = strahlTafel(h.ray, T); if (r) { if (h.ui.gross) { const SP = spezial(); if (SP) SP.move({ x: r.px, y: r.py }); } else h.ui.t.zieh(r.px); } }
   else if (h.zug && !zwei) { const z = h.zug, p = h.ray.at(z.d, V3(0, 0, 0)), dw = handYaw(h) - z.yaw, w = Math.atan2(Math.sin(dw), Math.cos(dw)); const rel = z.mitte.clone().sub(z.start).applyAxisAngle(hoch, w); platz.position.copy(p).add(rel); platz.position.y = Math.max(0.3, Math.min(1.6, platz.position.y)); platz.rotation.y = z.rot + w; beineHoehe(); schatten(); }
 }
 function zweiZug() { const z = zwei; if (S.plaetze) { const q = z.pl; if (!q || haende.some(h => h.halt)) return; const pa = strahlPlatte(q.a.ray), pb = strahlPlatte(q.b.ray); if (!pa || !pb) return; q.nx = q.nx0 + Math.round((Math.abs(pa.x - pb.x) - q.x) / G); q.nz = q.nz0 + Math.round((Math.abs(pa.z - pb.z) - q.z) / G); plaetzeSetzen(q); return; }
   const v = z.b.pos.clone().sub(z.a.pos); massstab(z.s * v.length() / Math.max(0.05, z.l), true); const w = Math.atan2(-v.z, v.x) - z.w; platz.rotation.y = z.rot + w; const m = z.a.pos.clone().add(z.b.pos).multiplyScalar(0.5).sub(z.m); platz.position.copy(z.p).add(m); platz.position.y = Math.max(0.3, Math.min(1.6, platz.position.y)); beineHoehe(); schatten(); }
-function freigeben(h) { tasteLos(h); if (h.halt && h.halt.art === 'fenster' && h.halt.taste === 0) greifEnde(h); if (h.ui) { if (h.ui.gross) { const SP = spezial(); if (SP) SP.up(); } else merke(); h.ui = null; ui.dirty(); } if (h.zug) { h.zug = null; if (zwei) { zwei = null; haende.forEach(x => x.zug = null); aufbauen(); merke(); } } }
+function freigeben(h) { tasteLos(h); if (h.halt && h.halt.art === 'fenster' && h.halt.taste === 0) greifEnde(h); if (h.ui) uiEnde(h); if (h.ui) { if (h.ui.gross) { const SP = spezial(); if (SP) SP.up(); } else merke(); h.ui = null; ui.dirty(); } if (h.zug) { h.zug = null; if (zwei) { zwei = null; haende.forEach(x => x.zug = null); aufbauen(); merke(); } } }
 
 // ---------- Controller ----------
 const modelle = new XRControllerModelFactory();
@@ -3111,7 +3121,7 @@ for (let n = 0; n < 2; n++) {
   const c = renderer.xr.getController(n), gr = renderer.xr.getControllerGrip(n); gr.add(modelle.createControllerModel(gr)); rig.add(c, gr);
   const strahl = new THREE.Mesh(new THREE.CylinderGeometry(0.0007, 0.0014, 1, 8).rotateX(-Math.PI / 2).translate(0, 0, -0.5), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55 })), punkt = new THREE.Mesh(new THREE.SphereGeometry(0.004, 12, 8), new THREE.MeshBasicMaterial({ color: '#2f80ed' })); c.add(strahl, punkt);
   const h = { nr: n, vr: true, c, strahl, punkt, ray: new THREE.Ray(), pos: V3(0, 0, 0), quat: new THREE.Quaternion(), an: false, tast: [], quelle: null, gp: () => h.quelle && h.quelle.gamepad }; haende.push(h);
-  c.addEventListener('connected', ev => { h.quelle = ev.data; h.an = true; }); c.addEventListener('disconnected', () => { h.an = false; if (h.halt) greifEnde(h, true); freigeben(h); });
+  c.addEventListener('connected', ev => { h.quelle = ev.data; h.an = true; }); c.addEventListener('disconnected', () => { h.an = false; if (h.halt) greifEnde(h, true); if (h.ui && !h.ui.gross) h.ui = null; freigeben(h); });
 }
 /* =====================================================================
    COMPUTER UND HANDY: Oberfläche wie im 2D-Stromlabor, Kamera kreist um die Platine
@@ -3279,7 +3289,7 @@ const HILFESEITE = {
     ['🚀 Starten', ['Diese Seite im <b>Browser der Meta Quest</b> öffnen und oben beim Umschalter <b>„🥽 VR“</b> drücken. „Eigenes Zimmer“ zeigt die Platine in deinem Raum.', '<b>Zurück:</b> auf der Tafel über den Reitern <b>„🖥️ Flach“</b> drücken. Die Schaltung bleibt erhalten.']],
     ['🧰 Bausteine stecken', ['<b>Grip-Taste</b> (Greiftaste seitlich am Controller) halten: Baustein aus dem Regal links nehmen, über ein Feld halten und loslassen. Das geht aus der Nähe und mit dem Strahl aus der Ferne.', '<b>Drehen:</b> Hand drehen oder Taste <b>A / X</b>, solange du den Baustein hältst.', '<b>Löschen:</b> neben der Platine loslassen.']],
     ['👆 Trigger (Zeigefinger)', ['Kurz drücken: Knöpfe und Regler bedienen, Schalter umlegen, Baustein auswählen.', 'Auf die freie Platine zeigen und <b>halten</b>: Tisch und Platine verschieben und drehen.', '<b>Beide Trigger</b> auf der Platine halten: größer oder kleiner ziehen. Ist über dem Baukasten das <b>Platinen-Symbol</b> an, ändert sich stattdessen die Zahl der Steckplätze.']],
-    ['🚶 Bewegen', ['<b>Linker Stick:</b> gehen. <b>Rechter Stick:</b> links/rechts drehen, vor/zurück nach oben und unten schweben.', 'Im Menü: „Am Tisch“, „Von oben“ und „Mini“ (du stehst winzig auf der Platine).', '<b>Fenster verschieben:</b> auf den Rahmen oder eine freie Stelle zeigen (beim Baukasten irgendwo aufs Regal) und den <b>Trigger</b> halten. Das Fenster dreht sich mit dem Controller mit. Stick: weiter weg, näher, drehen. Mit dem <b>zweiten Trigger</b> dazu: größer, kleiner und drehen wie bei der Platine. „Fenster zurücksetzen“ im Menü stellt alles zurück.', '<b>B / Y:</b> Realistisch ↔ Schaltzeichen.']]]],
+    ['🚶 Bewegen', ['<b>Linker Stick:</b> gehen. <b>Rechter Stick:</b> links/rechts drehen, vor/zurück nach oben und unten schweben.', 'Im Menü: „Am Tisch“, „Von oben“ und „Mini“ (du stehst winzig auf der Platine).', '<b>Fenster verschieben:</b> auf den Rahmen oder eine freie Stelle zeigen (beim Baukasten irgendwo aufs Regal) und den <b>Trigger</b> halten. Das Fenster dreht sich mit dem Controller mit. Hand vorstrecken oder Stick nach vorne: weit nach hinten. <b>Beide Trigger</b> auf einem Fenster: größer, kleiner und drehen wie bei der Platine. „Fenster zurücksetzen“ im Menü stellt alles zurück.', '<b>B / Y:</b> Realistisch ↔ Schaltzeichen.']]]],
 };
 const GEMEINSAM = [
   ['🔗 Verbinden', ['Bausteine auf <b>benachbarten Feldern</b> sind automatisch verbunden – wie auf der echten Steckplatte. Die Anschlüsse liegen an den Enden der grünen Linien.', 'Die <b>Leitungsbausteine</b> (gerade, Winkel, T, Kreuz) schließen den Stromkreis.', '<b>Extra-Bausteine</b> (Dioden, Transistoren, Glimmlampe, Motor …) gibt es in den beiden Laboren im Baukasten weiter unten, am Handy weiter rechts, in VR auf den Regalseiten „Extra“.', 'Das <b>Kabel</b> überbrückt beliebige Strecken: Jeder Stecker lässt sich einzeln ziehen.', 'Zu wenig Platz? In den Einstellungen unter <b>Platine</b> Breite und Tiefe vergrößern.']],
@@ -3303,7 +3313,7 @@ function controllerLesen(h, dt) {
   const g = h.gp(); if (!g) return; const b = i => !!(g.buttons[i] && g.buttons[i].pressed), neu = i => b(i) && !h.tast[i], weg = i => !b(i) && h.tast[i], tz = x => Math.abs(x) < 0.16 ? 0 : (x - Math.sign(x) * 0.16) / 0.84, ax = tz(g.axes[2] || 0), ay = tz(g.axes[3] || 0);
   if (neu(0)) druecken(h); if (weg(0)) freigeben(h); if (neu(1)) greifStart(h); if (weg(1) && h.halt && h.halt.taste !== 0) greifEnde(h);
   if (neu(4) && h.halt && h.halt.art === 'baustein') { h.halt.extra++; puls(h, 0.3, 15); } if (neu(5)) { sicht(App.view === 'real' ? 'schema' : 'real'); puls(h, 0.3, 15); }
-  if (h.halt && h.halt.art === 'fenster') { if (Math.abs(ay) > Math.abs(ax)) h.halt.d = Math.max(0.25, Math.min(6, h.halt.d * Math.exp(-ay * 1.6 * dt))); else h.halt.dreh += ax * 1.6 * dt; }
+  if (h.halt && h.halt.art === 'fenster') { if (Math.abs(ay) > Math.abs(ax)) h.halt.d0 = Math.max(0.1, Math.min(12, h.halt.d0 * Math.exp(-ay * 4 * dt))); else h.halt.dreh += ax * 1.6 * dt; }
   else if (h.quelle.handedness === 'left') { if (ax || ay) gehen(ax, ay, 0, dt); } else { if (S.glatt) { if (ax) drehen(-ax * 1.9 * dt); } else if (Math.abs(ax) > 0.6) { if (!h.snap) { h.snap = true; drehen(-Math.sign(ax) * Math.PI / 6); } } else h.snap = false; if (Math.abs(ay) > 0.35 && Math.abs(ay) > Math.abs(ax)) gehen(0, 0, -ay, dt); }
   h.tast = g.buttons.map(x => x.pressed);
 }
