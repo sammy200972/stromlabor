@@ -2954,7 +2954,7 @@ const klick2 = s => { const b = seiteEl.querySelector(s); if (b) b.click(); ui.d
 const hauptF = new THREE.Group(); scene.add(hauptF); hauptF.add(reiterT.g, menueT.g, gross.g);      // Knopfleiste, Reiter und Menü (oder Versuchstafel) sind ein Fenster
 const fenster = () => [hauptF, eigenT.g, diagT.g, regal];
 const fensterVon = T => T === regalT ? regal : T.g.parent === hauptF ? hauptF : T.g;
-function fensterZurueck() { fenster().forEach(o => o.userData.frei = false); platz.position.set(0, 0.48, -0.72); platz.rotation.set(0, 0, 0); aufbauen(); blick('tisch'); ui.dirty(); }      // auch der Tisch steht wieder gerade davor, Größe und Schaltung bleiben
+function fensterZurueck() { fenster().forEach(o => o.userData.frei = false); platz.position.set(0, 0.48, -0.72); platz.rotation.set(0, 0, 0); aufbauen(); blick('tisch'); if (imVR()) { rig.updateMatrixWorld(true); infoZeigen('Zurückgesetzt', 'Fenster und Tisch stehen wieder wie am Anfang', true); } ui.dirty(); }      // auch der Tisch steht wieder gerade davor, Größe und Schaltung bleiben
 function regalTafel() { regalT.g.position.copy(regal.localToWorld(V3(0, Math.ceil(((gruppen()[S.regal || 0] || [0, []])[1]).length / 4) * 0.138 + 0.16, 0))); regalT.g.scale.copy(regal.scale); regalT.g.quaternion.copy(regal.quaternion); }      // Leiste sitzt fest auf dem Regal
 /** fast gerade gehaltene Fenster rasten waagrecht ein, das Regal auch senkrecht */
 function einrasten(o, q) { const e = new THREE.Euler().setFromQuaternion(q, 'YXZ'); if (Math.abs(e.z) < 0.1) e.z = 0; if (o === regal && Math.abs(e.x) < 0.2) e.x = 0; return q.setFromEuler(e); }
@@ -3402,7 +3402,7 @@ renderer.setAnimationLoop(ts => { bilder++;
 groessePassen(); reiter('einfuehrung');
 if (/[?&]beispiel=(\d+)/.test(location.search)) beispiel(+RegExp.$1);
 /** Der Browser hebt die Seite bis zu 10 Minuten auf: beim Start nachsehen, ob es eine neuere Version gibt, und dann einmal neu laden */
-const VERSION = '2026-12-31-1';
+const VERSION = '2026-12-31-2';
 if (location.protocol === 'https:' || location.hostname === 'localhost') fetch(location.pathname, { cache: 'no-cache' }).then(a => a.ok ? a.text() : '').then(t => {
   const m = /const VERSION = '([^']+)'/.exec(t); if (!m || m[1] === VERSION || imVR() || sessionStorage.getItem('stromlabor-neu') === m[1]) return; sessionStorage.setItem('stromlabor-neu', m[1]); location.reload();
 }).catch(() => {});
