@@ -2864,12 +2864,14 @@ const menueT = new Tafel(1500, 640, 1.5, (T, k) => {
   const x = 525; T.text('Zeit', x, 34, 26, { fett: true }); T.text('t = ' + fmtNum(L.sim.t, 2) + ' s' + (L.on ? '' : ' (Stromkreis aus)'), x + 447, 34, 25, { a: 'right' });
   T.knopf('⏮ Start', x, 58, 145, 72, () => { zeitStart(L); ui.dirty(); }); T.knopf(App.paused ? '▶ Weiter' : '⏸ Pause', x + 151, 58, 145, 72, () => { App.paused = !App.paused; ui.dirty(); }, { an: App.paused }); T.knopf('Schritt', x + 302, 58, 145, 72, () => { App.paused = true; rechne(L, 0.05); ui.dirty(); });
   kachelwahl(T, x, 142, 227, 58, [[1, 'normal'], [0.1, 'langsam']], App.speed, v => App.speed = v);
-  T.text('Platine: ' + L.nx + ' × ' + L.nz + ' Felder', x, 236, 26, { fett: true }); const g = (s, xx, y, fn) => T.knopf(s, xx, y, 104, 62, fn, { id: s + xx + y, gr: 34 });
-  T.text('Breite', x, 291, 24); g('−', x + 230, 260, () => groesse(-1, 0)); g('+', x + 343, 260, () => groesse(1, 0)); T.text('Tiefe', x, 363, 24); g('−', x + 230, 332, () => groesse(0, -1)); g('+', x + 343, 332, () => groesse(0, 1));
-  T.text('Maßstab ' + fmtNum(brett.userData.s * 100, 0) + ' %', x, 435, 24); g('−', x + 230, 404, () => massstab(brett.userData.s / 1.15)); g('+', x + 343, 404, () => massstab(brett.userData.s * 1.15));
-  T.text(`Tischhöhe ${Math.round(platz.position.y * 100)} cm`, x, 507, 24, { max: 222 }); g('−', x + 230, 476, () => { platz.position.y = Math.max(0.3, platz.position.y - 0.05); beineHoehe(); schatten(); }); g('+', x + 343, 476, () => { platz.position.y = Math.min(1.5, platz.position.y + 0.05); beineHoehe(); schatten(); });
+  T.text('Platine: ' + L.nx + ' × ' + L.nz + ' Felder', x, 236, 26, { fett: true }); const g = (s, xx, y, fn) => T.knopf(s, xx, y, 104, 47, fn, { id: s + xx + y, gr: 34 });
+  T.text('Breite', x, 280, 24); g('−', x + 230, 256, () => groesse(-1, 0)); g('+', x + 343, 256, () => groesse(1, 0)); T.text('Tiefe', x, 333, 24); g('−', x + 230, 309, () => groesse(0, -1)); g('+', x + 343, 309, () => groesse(0, 1));
+  T.text('Maßstab ' + fmtNum(brett.userData.s * 100, 0) + ' %', x, 386, 24); g('−', x + 230, 362, () => massstab(brett.userData.s / 1.15)); g('+', x + 343, 362, () => massstab(brett.userData.s * 1.15));
+  T.text(`Tischhöhe ${Math.round(platz.position.y * 100)} cm`, x, 439, 24, { max: 222 }); g('−', x + 230, 415, () => { platz.position.y = Math.max(0.3, platz.position.y - 0.05); beineHoehe(); schatten(); }); g('+', x + 343, 415, () => { platz.position.y = Math.min(1.5, platz.position.y + 0.05); beineHoehe(); schatten(); });
+  T.text(`Neigung ${tischGrad()}°`, x, 492, 24, { max: 222 }); g('−', x + 230, 468, () => tischDrehen(-5)); g('+', x + 343, 468, () => tischDrehen(5));      // Drehung um die senkrechte Achse, von oben gesehen gegen den Uhrzeigersinn
+  T.text(`Weite ${tischWeite()} cm`, x, 545, 24, { max: 222 }); g('−', x + 230, 521, () => tischSchieben(-5)); g('+', x + 343, 521, () => tischSchieben(5));      // 0 = Ausgangsstellung, plus = weiter hinten
   const z = 1015; T.text('Schaltung', z, 34, 26, { fett: true }); T.knopf('Beispiele', z, 58, 222, 72, () => seiteAuf('beispiele')); T.knopf('Fenster zurücksetzen', z + 232, 58, 222, 72, fensterZurueck, { gr: 20 });
-  T.knopf('↩ Rückgängig', z, 142, 222, 58, () => verlauf(-1), { aus: L.hi <= 0, gr: 23 }); T.knopf('↪ Wiederholen', z + 232, 142, 222, 58, () => verlauf(1), { aus: L.hi >= L.hist.length - 1, gr: 23 }); T.knopf('Platine leeren', z, 212, 222, 58, () => leeren(), { f: '#a51111', gr: 23 }); T.knopf('Tisch zurückholen', z + 232, 212, 222, 58, () => { platz.position.set(0, 0.32, -0.72); platz.rotation.y = 0; massstab(1); blick('tisch'); }, { gr: 21 });
+  T.knopf('↩ Rückgängig', z, 142, 222, 58, () => verlauf(-1), { aus: L.hi <= 0, gr: 23 }); T.knopf('↪ Wiederholen', z + 232, 142, 222, 58, () => verlauf(1), { aus: L.hi >= L.hist.length - 1, gr: 23 }); T.knopf('Platine leeren', z, 212, 222, 58, () => leeren(), { f: '#a51111', gr: 23 }); T.knopf('Tisch zurückholen', z + 232, 212, 222, 58, () => { platz.position.set(0, 0.32, TISCH_Z); platz.rotation.y = 0; massstab(1); blick('tisch'); }, { gr: 21 });
   if (SCREENS[S.screen].lab) { T.text('Stoppuhr', z, 312, 26, { fett: true }); T.text(fmtNum(L.uhr.t, 2) + ' s', z + 454, 312, 32, { a: 'right', fett: true }); T.knopf(L.uhr.an ? 'Stopp' : 'Start', z, 336, 222, 58, () => { L.uhr.an = !L.uhr.an; ui.dirty(); }, { an: L.uhr.an, id: 'uhr' }); T.knopf('0', z + 232, 336, 222, 58, () => { L.uhr.t = 0; ui.dirty(); }, { id: 'uhr0' });
     const f = L.wireR <= 1.01e-4 ? 0 : L.wireR; T.regler('Leitungswiderstand', fmtNum(f, 2) + ' Ω je Feld', z, 424, 454, f, v => { L.wireR = Math.max(1e-4, Math.round(v * 50) / 50); }); }
   const nun = performance.now(), warn = warnText(L), txt = S.meldT > nun ? S.meldung : warn;
@@ -2953,7 +2955,7 @@ const klick2 = s => { const b = seiteEl.querySelector(s); if (b) b.click(); ui.d
 const hauptF = new THREE.Group(); scene.add(hauptF); hauptF.add(reiterT.g, menueT.g, gross.g);      // Knopfleiste, Reiter und Menü (oder Versuchstafel) sind ein Fenster
 const fenster = () => [hauptF, eigenT.g, diagT.g, regal];
 const fensterVon = T => T === regalT ? regal : T.g.parent === hauptF ? hauptF : T.g;
-function fensterZurueck() { fenster().forEach(o => o.userData.frei = false); platz.position.set(0, 0.32, -0.72); platz.rotation.set(0, 0, 0); aufbauen(); blick('tisch'); if (imVR()) { rig.updateMatrixWorld(true); infoZeigen('Zurückgesetzt', 'Fenster und Tisch stehen wieder wie am Anfang', true); } ui.dirty(); }      // auch der Tisch steht wieder gerade davor, Größe und Schaltung bleiben
+function fensterZurueck() { fenster().forEach(o => o.userData.frei = false); platz.position.set(0, 0.32, TISCH_Z); platz.rotation.set(0, 0, 0); aufbauen(); blick('tisch'); if (imVR()) { rig.updateMatrixWorld(true); infoZeigen('Zurückgesetzt', 'Fenster und Tisch stehen wieder wie am Anfang', true); } ui.dirty(); }      // auch der Tisch steht wieder gerade davor, Größe und Schaltung bleiben
 function regalTafel() { regalT.g.position.copy(regal.localToWorld(V3(0, Math.ceil(((gruppen()[S.regal || 0] || [0, []])[1]).length / 4) * 0.138 + 0.16, 0))); regalT.g.scale.copy(regal.scale); regalT.g.quaternion.copy(regal.quaternion); }      // Leiste sitzt fest auf dem Regal
 /** fast gerade gehaltene Fenster rasten waagrecht ein, das Regal auch senkrecht */
 function einrasten(o, q) { const e = new THREE.Euler().setFromQuaternion(q, 'YXZ'); if (Math.abs(e.z) < 0.1) e.z = 0; if (o === regal && Math.abs(e.x) < 0.2) e.x = 0; return q.setFromEuler(e); }
@@ -3353,7 +3355,10 @@ function infoZeigen(titel, text, an) {
   if (mini) m.position.copy(a).addScaledVector(v, 1.4 * rig.scale.x).setY(a.y - 0.25 * rig.scale.x); else m.position.copy(platz.position).addScaledVector(v, brettHalb().d + 0.2).setY(Math.max(0.8, platz.position.y + 0.24));
   m.scale.setScalar(Math.max(0.05, Math.min(2.5, m.position.distanceTo(a) / 1.5))); m.lookAt(a); m.visible = true; infoS.bis = performance.now() + 2000;
 }
-let tischCm = 0;      // zuletzt angezeigte Tischhöhe
+let tischCm = '';      // zuletzt angezeigte Tischhöhe, Neigung und Weite
+const TISCH_Z = -0.72, tischWeite = () => Math.round((TISCH_Z - platz.position.z) * 100) || 0, tischSchieben = n => { platz.position.z = TISCH_Z - Math.max(-60, Math.min(400, (n > 0 ? Math.floor(tischWeite() / 5 + 1) : Math.ceil(tischWeite() / 5 - 1)) * 5)) / 100; ui.dirty(); };
+function tischGrad() { const w = platz.rotation.y; return Math.round(Math.atan2(Math.sin(w), Math.cos(w)) * 180 / Math.PI) || 0; }
+function tischDrehen(n) { const g = tischGrad(); platz.rotation.y = (n > 0 ? Math.floor(g / 5 + 1) : Math.ceil(g / 5 - 1)) * 5 * Math.PI / 180; ui.dirty(); }
 function infoBild() { const m = infoS.m; if (!m.visible) return; const rest = infoS.bis - performance.now(); m.material.opacity = Math.max(0, Math.min(1, rest / 300)); if (rest <= 0 || !imVR()) m.visible = false; }
 function controllerLesen(h, dt) {
   const g = h.gp(); if (!g) return; const b = i => !!(g.buttons[i] && g.buttons[i].pressed), neu = i => b(i) && !h.tast[i], weg = i => !b(i) && h.tast[i], tz = x => Math.abs(x) < 0.16 ? 0 : (x - Math.sign(x) * 0.16) / 0.84, ax = tz(g.axes[2] || 0), ay = tz(g.axes[3] || 0);
@@ -3397,12 +3402,12 @@ renderer.setAnimationLoop(ts => { bilder++;
   } else if (SP) { spFrame(s => s.frame(App.paused ? 0 : dt * App.speed)); if (inVR) gross.t.needsUpdate = true; }
   eigenT.live = L ? 220 : 300; for (const T of ui.tafeln) T.male(ts);
   sonne.target.position.copy(platz.position); sonne.position.copy(platz.position).add(V3(-1.5, 2.6, 1.1)); const q = Math.max(brettHalb().w, brettHalb().d) + 0.45, sc = sonne.shadow.camera; if (Math.abs(sc.right - q) > 0.01) { sc.left = sc.bottom = -q; sc.right = sc.top = q; sc.updateProjectionMatrix(); schatten(); }
-  const cm = Math.round(platz.position.y * 100); if (cm !== tischCm) { tischCm = cm; ui.dirty(); } infoBild(); flachBild(ts); if (L || inVR) renderer.render(scene, kamera);
+  const cm = Math.round(platz.position.y * 100) + '/' + tischGrad() + '/' + tischWeite(); if (cm !== tischCm) { tischCm = cm; ui.dirty(); } infoBild(); flachBild(ts); if (L || inVR) renderer.render(scene, kamera);
 });
 groessePassen(); reiter('einfuehrung');
 if (/[?&]beispiel=(\d+)/.test(location.search)) beispiel(+RegExp.$1);
 /** Der Browser hebt die Seite bis zu 10 Minuten auf: beim Start nachsehen, ob es eine neuere Version gibt, und dann einmal neu laden */
-const VERSION = '2026-12-31-6';
+const VERSION = '2026-12-31-7';
 if (location.protocol === 'https:' || location.hostname === 'localhost') fetch(location.pathname, { cache: 'no-cache' }).then(a => a.ok ? a.text() : '').then(t => {
   const m = /const VERSION = '([^']+)'/.exec(t); if (!m || m[1] === VERSION || imVR() || sessionStorage.getItem('stromlabor-neu') === m[1]) return; sessionStorage.setItem('stromlabor-neu', m[1]); location.reload();
 }).catch(() => {});
